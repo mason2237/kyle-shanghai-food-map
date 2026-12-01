@@ -63,9 +63,13 @@ function navigation(place) {
   return place.mapUrl || `https://uri.amap.com/search?keyword=${encodeURIComponent(place.name + " " + place.address)}&city=%E4%B8%8A%E6%B5%B7`;
 }
 
+function isCreatorPrice(item) {
+  return item.source === "description" || item.source === "comment";
+}
+
 function priceTag(place) {
   const videoPrice = place.prices.find((item) => item.source === "video");
-  const creatorPrice = place.prices.find((item) => item.source === "description");
+  const creatorPrice = place.prices.find(isCreatorPrice);
   const externalPrice = place.prices.find((item) => item.source === "external");
   if (videoPrice) return node("span", "tag-price", `¥${videoPrice.value} / ${videoPrice.unit}`);
   if (creatorPrice) return node("span", "tag-price external", `¥${creatorPrice.value} / ${creatorPrice.unit}`);
@@ -257,7 +261,10 @@ function render(followMatches = false) {
   const keyword = search.value.trim().toLowerCase();
   const matching = places.filter((place) => {
     const names = [place.name, place.cuisine, place.title, place.address, place.district, place.dishes].join(" ").toLowerCase();
-    const priceMatch = !price.value || (price.value === "unknown" ? !place.prices.length : place.prices.some((item) => item.source === price.value));
+    const selectedSource = price.value;
+    const priceMatch = !selectedSource || (selectedSource === "unknown"
+      ? !place.prices.length
+      : place.prices.some((item) => selectedSource === "creator" ? isCreatorPrice(item) : item.source === selectedSource));
     return names.includes(keyword) && (!district.value || place.district === district.value) && priceMatch;
   });
   const mapped = matching.filter((place) => place.coords);
