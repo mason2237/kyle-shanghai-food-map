@@ -1,6 +1,6 @@
 import { railRoutes } from "./rail-routes.js";
 
-export function createStationBrowser(metro, stations, chooseStation, showCity, distanceMeters) {
+export function createStationBrowser(metro, stations, chooseStation, showCity, distanceMeters, chooseHome) {
   const panel = document.getElementById("rail-panel");
   const reopen = document.getElementById("rail-reopen");
   const lines = document.getElementById("rail-line");
@@ -16,7 +16,11 @@ export function createStationBrowser(metro, stations, chooseStation, showCity, d
   }).filter((route) => route.stations.length && route.stations.every(Boolean));
   let active = routes.find((route) => route.line === "2") || routes[0];
   if (!active) return null;
-  let current = active.stations.find((station) => station.name === "静安寺") || active.stations[0];
+  const served = [...new Set(routes.flatMap((route) => route.stations))];
+  const home = chooseHome(served);
+  const homeRoute = active.stations.includes(home) ? active : routes.find((route) => route.stations.includes(home));
+  active = homeRoute;
+  let current = home;
 
   for (const route of routes) {
     const branched = routes.filter((other) => other.line === route.line).length > 1;
@@ -77,18 +81,29 @@ export function createStationBrowser(metro, stations, chooseStation, showCity, d
   document.getElementById("rail-city").addEventListener("click", showCity);
   reopen.addEventListener("click", () => openStation(current));
   paintRoute();
+  paintStops();
   function sync(origin, summary) {
     const matches = origin?.type === "地铁站";
     const findStation = (route) => matches && route.stations.find((s) => s.name === origin.name
       && distanceMeters(s.coordinates, origin.coordinates) < 150);
     const route = findStation(active) ? active : matches && routes.find(findStation);
-    panel.hidden = !route;
+    panel.hidden = false;
+    panel.dataset.active = String(Boolean(route));
     reopen.hidden = Boolean(route);
-    if (!route) return;
+    const count = document.getElementById("rail-count");
+    if (!route) {
+      count.textContent = "选择车站查看附近餐厅";
+      return;
+    }
     if (active !== route) { active = route; paintRoute(); }
     current = findStation(active);
     paintStops();
-    document.getElementById("rail-count").textContent = "沿线吃饭 · " + summary;
+    count.textContent = "沿线吃饭 · " + summary;
   }
-  return { sync, open: () => openStation(current) };
+  function openHome(initial = false) {
+    active = homeRoute;
+    paintRoute();
+    chooseStation(home, initial);
+  }
+  return { sync, openHome };
 }

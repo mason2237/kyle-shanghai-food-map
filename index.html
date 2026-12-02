@@ -8,11 +8,11 @@
   <title>Kyle 的上海饭图</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="food-tickets.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="food-tickets.css?v=4">
   <script defer src="maplibre/maplibre-gl.js"></script>
-  <script type="module" src="mobile-view.js?v=3"></script>
-  <script type="module" src="map.js?v=3"></script>
+  <script type="module" src="mobile-view.js?v=4"></script>
+  <script type="module" src="map.js?v=4"></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,21 +24,24 @@
       <form id="origin-form" role="search" aria-label="搜索上海饭图">
         <label class="sr-only" for="origin-search">搜索地点、地铁站、餐厅或菜品</label>
         <span class="search-icon" aria-hidden="true"></span>
-        <input id="origin-search" type="search" placeholder="搜地名、餐厅或菜品" autocomplete="off" enterkeyhint="search" aria-controls="origin-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+        <input id="origin-search" type="search" placeholder="搜地点或美食" autocomplete="off" enterkeyhint="search" aria-controls="origin-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
         <button type="submit" class="primary" id="origin-submit">搜索</button>
       </form>
       <div id="origin-results" class="origin-results" role="listbox" aria-label="搜索结果" hidden></div>
       <p id="search-message" class="search-message" role="status" hidden></p>
     </div>
     <div class="header-actions">
-      <button type="button" id="wish-open" class="wish-open" aria-haspopup="dialog" aria-controls="wish-dialog">想吃 <span id="wish-count">0</span></button>
-      <a class="profile" href="https://space.bilibili.com/523810892" target="_blank" rel="noopener" aria-label="Kyle 的 B 站主页">B 站主页 ↗</a>
+      <button type="button" id="reset-map" class="reset-map" aria-label="重置地图，回到初始站" title="回到初始站并清除筛选"><span aria-hidden="true">↺</span>重置</button>
+      <div id="header-extras" class="header-extras">
+        <button type="button" id="wish-open" class="wish-open" aria-haspopup="dialog" aria-controls="wish-dialog">想吃 <span id="wish-count">0</span></button>
+        <a class="profile" href="https://space.bilibili.com/523810892" target="_blank" rel="noopener" aria-label="Kyle 的 B 站主页">B 站主页 ↗</a>
+      </div>
     </div>
   </header>
   <main class="explorer" data-mobile-view="map" aria-label="上海餐厅与地铁地图">
     <aside id="directory-panel" class="directory" aria-label="探店目录">
       <div class="directory-head">
-        <h1 id="directory-title">上海探店</h1>
+        <div class="directory-heading"><h1 id="directory-title" tabindex="-1">上海探店</h1><button type="button" class="drawer-close mobile-only" data-dismiss-view>回到地图</button></div>
         <p id="summary" aria-live="polite"></p>
         <div id="origin-panel" class="origin-panel" hidden>
           <span class="origin-symbol" aria-hidden="true"></span>
@@ -79,13 +82,14 @@
     </aside>
     <section id="map-panel" class="map-panel" aria-label="交互地图">
       <section id="rail-panel" class="rail-panel" aria-label="沿线吃饭" hidden>
+        <div class="drawer-head mobile-only"><h2 tabindex="-1" id="rail-title">沿线吃饭</h2><button type="button" class="drawer-close" data-dismiss-view>收起</button></div>
         <div class="rail-board">
           <label class="rail-line-picker">
             <span id="rail-number" aria-hidden="true">2</span><span class="rail-line-caption" aria-hidden="true">线路 ▾</span>
             <select id="rail-line" aria-label="选择地铁线路"></select>
           </label>
           <div class="rail-current">
-            <label class="rail-station-picker"><span id="rail-name" aria-hidden="true">静安寺</span><span aria-hidden="true">▾</span><select id="rail-station" aria-label="选择沿线车站"></select></label>
+            <label class="rail-station-picker"><span id="rail-name" aria-hidden="true">选择车站</span><span aria-hidden="true">▾</span><select id="rail-station" aria-label="选择沿线车站"></select></label>
             <small id="rail-count" aria-live="polite">沿线吃饭</small>
           </div>
           <button id="rail-city" type="button">全市地图</button>
@@ -94,32 +98,43 @@
       </section>
       <div class="map-stage">
         <div id="map" aria-label="上海地铁和餐厅地图"></div>
-        <div class="map-toolbar">
-          <button id="rail-reopen" class="map-button rail-reopen" type="button" hidden>沿线吃饭</button>
-          <button id="pick-origin" class="map-button" type="button" aria-pressed="false" disabled><span class="target-icon" aria-hidden="true"></span><span>地图选点</span></button>
-          <button id="toggle-metro" class="map-button" type="button" aria-pressed="true" disabled><span class="metro-icon" aria-hidden="true"></span><span>地铁</span></button>
-          <button id="fit" class="map-button fit" type="button">查看全市</button>
-        </div>
         <div id="pick-hint" class="pick-hint" hidden>
-          <span>点击地图设置出发点</span>
-          <button id="pick-center" class="text-button" type="button">使用地图中心</button>
+          <span>点地图选择出发点</span>
+          <button id="pick-center" class="text-button" type="button">用地图中心</button>
+          <button id="pick-cancel" class="text-button mobile-only" type="button">取消</button>
+        </div>
+        <div id="origin-confirm" class="origin-confirm" role="group" aria-labelledby="confirm-name" hidden>
+          <div class="confirm-location"><small>选中的地点</small><strong id="confirm-name" aria-live="polite"></strong></div>
+          <div class="confirm-actions"><button id="cancel-point" type="button">取消</button><button id="confirm-point" class="primary" type="button">设为出发点</button></div>
         </div>
         <p class="map-message" id="map-message" role="status" hidden></p>
+        <section id="map-tools" class="map-tools" aria-label="地图工具">
+          <div class="drawer-head mobile-only"><h2 tabindex="-1" id="tools-title">地图工具</h2><button type="button" class="drawer-close" data-dismiss-view>收起</button></div>
+          <div class="map-toolbar">
+            <button id="rail-reopen" class="map-button rail-reopen" type="button" hidden>沿线吃饭</button>
+            <button id="pick-origin" class="map-button" type="button" aria-pressed="false" disabled><span class="target-icon" aria-hidden="true"></span><span>地图选点</span></button>
+            <button id="toggle-metro" class="map-button" type="button" aria-pressed="true" disabled><span class="metro-icon" aria-hidden="true"></span><span>地铁图层</span></button>
+            <button id="fit" class="map-button fit" type="button">查看全市</button>
+            <button id="back-city" class="map-button mobile-only" type="button" hidden>全市地图</button>
+            <button id="map-zoom-in" class="map-button mobile-only" type="button" disabled>放大地图</button>
+            <button id="map-zoom-out" class="map-button mobile-only" type="button" disabled>缩小地图</button>
+          </div>
+          <div class="tools-extras mobile-only" id="tools-extras"></div>
+          <div class="map-footer">
+            <button id="locate-origin" class="map-button locate-origin" type="button" hidden><span class="target-icon" aria-hidden="true"></span>回到出发点</button>
+            <div class="map-key" aria-label="地图图例">
+              <span><i class="key-restaurant"></i>餐厅图钉</span>
+              <span id="station-key"><i class="key-station"></i>地铁站</span>
+              <span id="origin-key" hidden><i class="key-origin"></i>出发点</span>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="map-footer">
-        <div class="map-key" aria-label="地图图例">
-          <span><i class="key-restaurant"></i>餐厅图钉</span>
-          <span id="station-key"><i class="key-station"></i>地铁站</span>
-          <span id="origin-key" hidden><i class="key-origin"></i>出发点</span>
-        </div>
-        <button id="locate-origin" class="map-button locate-origin" type="button" hidden><span class="target-icon" aria-hidden="true"></span>回到出发点</button>
-      </div>
+      <button type="button" id="drawer-dismiss" class="mobile-only" tabindex="-1" data-dismiss-view aria-label="收起面板"></button>
       <section id="nearby-sheet" class="nearby-sheet" aria-label="附近餐厅速览" hidden>
-        <div class="sheet-head">
-          <button type="button" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-results"><span id="sheet-summary"></span><span class="sheet-chevron" aria-hidden="true"></span></button>
-          <button type="button" class="text-button" id="sheet-directory">完整列表</button>
-        </div>
+        <div class="drawer-head"><div><h2 tabindex="-1" id="nearby-title">附近餐厅</h2><p id="sheet-summary"></p></div><button type="button" class="drawer-close" data-dismiss-view>收起</button></div>
         <div id="sheet-results"></div>
+        <button type="button" class="all-restaurants" id="sheet-directory">完整列表与筛选</button>
       </section>
       <section id="selection-panel" class="selection-panel" tabindex="-1" aria-label="餐厅详情" hidden>
         <button type="button" id="close-detail" aria-label="关闭餐厅详情">×</button>
@@ -127,14 +142,12 @@
       </section>
     </section>
   </main>
-  <nav class="mobile-switch" aria-label="手机视图">
-    <button type="button" data-mobile-target="map" aria-pressed="true" aria-controls="map-panel">
-      <span class="mobile-map-icon" aria-hidden="true"></span><span>地图</span>
-    </button>
-    <button type="button" data-mobile-target="directory" aria-pressed="false" aria-controls="directory-panel">
-      <span class="mobile-list-icon" aria-hidden="true"></span><span id="mobile-restaurant-label">餐厅列表</span><span id="mobile-restaurant-count" class="mobile-count" aria-hidden="true"></span>
-    </button>
+  <nav class="mobile-switch" aria-label="地图面板">
+    <button type="button" data-mobile-target="nearby" aria-expanded="false" aria-controls="nearby-sheet directory-panel"><span class="mobile-list-icon" aria-hidden="true"></span><span id="mobile-restaurant-label">附近餐厅</span><span id="mobile-restaurant-count" class="mobile-count"></span></button>
+    <button type="button" data-mobile-target="rail" aria-expanded="false" aria-controls="rail-panel" disabled><span class="metro-icon" aria-hidden="true"></span>地铁</button>
+    <button type="button" data-mobile-target="tools" aria-expanded="false" aria-controls="map-tools"><span class="tools-icon" aria-hidden="true"></span>工具</button>
   </nav>
+  <div id="reset-status" role="status" class="reset-status"></div>
   <dialog id="wish-dialog" aria-labelledby="wish-title">
     <div class="wish-head"><div><h2 id="wish-title">我的想吃</h2><p id="wish-storage"></p></div><button id="wish-close" type="button" aria-label="关闭想吃清单">×</button></div>
     <ul id="wish-items"></ul>

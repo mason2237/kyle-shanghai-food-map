@@ -1,4 +1,4 @@
-import { node } from "./food-ticket.js?v=3";
+import { node } from "./food-ticket.js?v=4";
 
 export function createWishList(places, onSelect) {
   const prefix = "kyle-shanghai-food-map:wish:";

@@ -59,11 +59,12 @@ function amountLink(place, amount) {
   return link(priceSource(amount), amount.url || videoUrl(place, amount.time));
 }
 
-export function dishLine(place) {
+export function dishLine(place, showLink = true) {
   const amount = primaryAmount(place);
-  const line = node("div", "dish-line");
+  const line = node("span", "dish-line");
   if (amount) {
-    line.append(node("span", "priced-dish", amount.dish + " " + amountText(amount) + "/" + amount.unit), amountLink(place, amount));
+    line.append(node("span", "priced-dish", amount.dish + " " + amountText(amount) + "/" + amount.unit));
+    if (showLink) line.append(amountLink(place, amount));
   } else {
     line.append(node("span", "", place.dishes || place.cuisine), node("small", "", "价格待核对"));
   }

@@ -1,60 +1,84 @@
 const explorer = document.querySelector(".explorer");
-const mobile = window.matchMedia("(max-width: 760px)");
-const sheet = document.getElementById("nearby-sheet");
-const sheetToggle = document.getElementById("sheet-toggle");
+const mobile = window.matchMedia("(max-width: 760px), (max-width: 1000px) and (max-height: 540px) and (pointer: coarse)");
 const viewButtons = [...document.querySelectorAll("[data-mobile-target]")];
+const get = (id) => document.getElementById(id);
+let opener;
+let ticketReturn;
 
-function showView(view) {
+function activeTarget(view) {
+  return view === "directory" ? "nearby" : view;
+}
+
+function showView(view, focusHeading = false) {
   explorer.dataset.mobileView = view;
   for (const button of viewButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.mobileTarget === view));
+    button.setAttribute("aria-expanded", String(button.dataset.mobileTarget === activeTarget(view)));
   }
+  get("map").inert = mobile.matches && view !== "map";
+  document.dispatchEvent(new CustomEvent("mobile-view-changed", { detail: view }));
+  if (focusHeading) get(view === "directory" ? "directory-title" : view + "-title")?.focus({ preventScroll: true });
+}
+
+function dismissView() {
+  showView("map");
+  opener?.focus({ preventScroll: true });
 }
 
 for (const button of viewButtons) {
-  button.addEventListener("click", () => showView(button.dataset.mobileTarget));
+  button.addEventListener("click", () => {
+    const target = button.dataset.mobileTarget;
+    if (activeTarget(explorer.dataset.mobileView) === target) return dismissView();
+    opener = button;
+    const view = target === "nearby" && get("origin-panel").hidden ? "directory" : target;
+    showView(view, true);
+  });
 }
 
+for (const button of document.querySelectorAll("[data-dismiss-view]")) button.addEventListener("click", dismissView);
+get("sheet-directory").addEventListener("click", () => showView("directory", true));
+
+document.addEventListener("map-directory-requested", () => {
+  if (mobile.matches) {
+    opener = viewButtons[0];
+    showView("directory", true);
+  }
+});
 document.addEventListener("map-origin-selected", (event) => {
   if (!mobile.matches) return;
-  document.getElementById("origin-search").blur();
+  get("origin-search").blur();
+  if (event.detail.fromRail && explorer.dataset.mobileView === "rail" && event.detail.mapAvailable) return;
   showView(event.detail.mapAvailable ? "map" : "directory");
 });
-
+document.addEventListener("map-view-requested", () => {
+  ticketReturn = null;
+  if (mobile.matches) showView("map");
+});
 document.addEventListener("map-restaurant-selected", () => {
-  if (!mobile.matches || explorer.dataset.mobileView !== "directory") return;
+  if (!mobile.matches) return;
+  const view = explorer.dataset.mobileView;
+  ticketReturn = view === "nearby" || view === "directory" ? { view, trigger: document.activeElement } : null;
   showView("map");
-  viewButtons[0].focus({ preventScroll: true });
+});
+document.addEventListener("map-ticket-closed", () => {
+  if (!mobile.matches) return;
+  if (ticketReturn) {
+    showView(ticketReturn.view);
+    ticketReturn.trigger?.focus({ preventScroll: true });
+    ticketReturn = null;
+  } else {
+    viewButtons[0].focus({ preventScroll: true });
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !mobile.matches || explorer.dataset.mobileView === "map"
+      || get("wish-dialog").open || document.activeElement === get("origin-search")) return;
+  dismissView();
 });
 
-function setSheetExpanded(expanded) {
-  sheet.classList.toggle("expanded", expanded);
-  sheetToggle.setAttribute("aria-expanded", String(expanded));
+function syncViewport() {
+  const extras = get("header-extras");
+  (mobile.matches ? get("tools-extras") : document.querySelector(".header-actions")).append(extras);
+  showView("map");
 }
-
-sheetToggle.addEventListener("click", () => setSheetExpanded(!sheet.classList.contains("expanded")));
-document.getElementById("sheet-directory").addEventListener("click", () => showView("directory"));
-document.addEventListener("map-directory-requested", () => {
-  if (mobile.matches) showView("directory");
-});
-document.addEventListener("map-origin-selected", (event) => {
-  setSheetExpanded(Boolean(event.detail.fromRail && window.matchMedia("(min-height: 740px)").matches));
-});
-
-let swipeStart;
-sheet.addEventListener("touchstart", (event) => {
-  const touch = event.touches[0];
-  swipeStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-}, { passive: true });
-
-sheet.addEventListener("touchend", (event) => {
-  if (!swipeStart) return;
-  const touch = event.changedTouches[0];
-  const dy = touch.clientY - swipeStart.y;
-  const dx = touch.clientX - swipeStart.x;
-  swipeStart = null;
-  if (Math.abs(dy) < 35 || Math.abs(dy) <= Math.abs(dx)) return;
-  if (dy < 0 && sheet.classList.contains("expanded")) showView("directory");
-  else setSheetExpanded(dy < 0);
-}, { passive: true });
-sheet.addEventListener("touchcancel", () => { swipeStart = null; });
+mobile.addEventListener("change", syncViewport);
+syncViewport();

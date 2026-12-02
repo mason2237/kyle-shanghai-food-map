@@ -123,54 +123,124 @@
 @media (min-width: 761px) and (max-width: 1000px) {
   .rail-panel { grid-template-columns: 1fr; }
 }
-@media (max-width: 760px) {
-  .header-actions { gap: 8px; }
-  .wish-open { min-height: 42px; padding-inline: 8px; font-size: .82rem; }
-  .cards { padding: 7px 10px 12px; }
-  .directory-ticket .place-name, .open-ticket { min-height: 40px; }
-  .rail-panel { grid-template-columns: 1fr; }
-  .rail-board { padding: 5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left)); gap: 10px; }
-  .rail-line-picker { min-height: 43px; }
-  .rail-station-picker select { height: calc(100% + 16px); }
-  .rail-board select { font-size: 16px; }
-  #rail-city { min-height: 42px; }
-  .rail-track { margin-block: 0; }
-  .map-panel:has(.selection-panel:not([hidden])) .rail-panel { display: none; }
-  .map-toolbar { gap: 4px; }
-  .map-toolbar .map-button { padding-inline: 7px; gap: 4px; }
-  .map-footer { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 4px; min-height: 24px; padding-inline: max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right)); background: #fffdf7; border-block: 1px solid #e6dfd2; }
-  .map-footer .map-key { position: static; padding: 3px 0; gap: 9px; border: 0; color: #625749; background: transparent; box-shadow: none; font-size: .72rem; }
-  .map-footer .locate-origin { position: static; min-height: 36px; padding: 3px 0 3px 6px; border: 0; background: transparent; box-shadow: none; font-size: .76rem; }
-  .map-panel:has(.selection-panel:not([hidden])) .map-footer { display: none; }
-  .nearby-sheet { background: #fffaf0; border-color: var(--paper-edge); }
-  .sheet-head { border-bottom-color: var(--paper-edge); }
-  .nearby-row { border-bottom: 1px dashed var(--paper-edge); background: transparent; }
-  .nearby-name { color: var(--ink); font-family: var(--ticket-type); }
-  .selection-panel { width: 100%; max-height: 58%; border-radius: 13px 13px 0 0; background: var(--shell); padding: 0 max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left)); }
-  .food-ticket { padding: 7px 5px 0; }
-  #close-detail { width: 44px; height: 44px; min-width: 44px; }
-  .ticket-overline { padding-right: 45px; }
-  .ticket-actions button, .film-cuts button, #wish-close { min-height: 44px; }
-  .film-frame a { min-height: 44px; }
+
+.header-extras, .directory-heading { display: flex; align-items: center; gap: inherit; }
+.directory-heading { justify-content: space-between; }
+.reset-map { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--paper-edge); border-radius: 10px; background: #fffdf8; color: var(--ink); font-size: .88rem; font-weight: 650; white-space: nowrap; }
+.reset-map span { color: var(--stamp); font: 1.4rem/1 system-ui, sans-serif; }
+.reset-map:hover { background: var(--paper); }
+.map-tools { display: contents; }
+.mobile-only { display: none; }
+.pending-origin-pin { width: 20px; height: 20px; pointer-events: none; border: 3px solid white; outline: 2px dashed var(--stamp); outline-offset: 2px; border-radius: 50%; background: var(--stamp); }
+#map.is-picking .numbered-marker { pointer-events: none; }
+.reset-status:not(:empty) { position: fixed; z-index: 9; top: max(80px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 90%; padding: 7px 14px; border-radius: 20px; background: var(--ink); color: white; font-size: .88rem; pointer-events: none; }
+@media (min-width: 761px) {
+  .rail-panel[data-active="false"] { display: none; }
 }
-@media (max-width: 760px) and (max-height: 650px) {
-  .topbar { grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; padding: max(4px,env(safe-area-inset-top)) 7px 4px; }
-  .topbar .brand > span:last-child { display: none; }
-  .topbar .brand-symbol { width: 30px; height: 30px; }
-  .topbar .origin-search { grid-row: 1; grid-column: 2; }
-  .header-actions { grid-row: 1; grid-column: 3; gap: 4px; }
-  .header-actions .profile { font-size: 0; }
-  .header-actions .profile::after { content: "B站"; font-size: .76rem; }
-  .header-actions .wish-open { gap: 4px; padding-inline: 5px; }
-  #origin-form { gap: 3px; }
-  #origin-submit { padding-inline: 8px; }
-  .nearby-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .map-origin-label { min-width: 62px; padding: 3px 6px; }
-  .map-origin-label small { display: none; }
-  .map-origin-pin { height: 39px; transform: scale(.8); transform-origin: 50% 0; }
-  .selection-panel { max-height: 70%; }
+@media (min-width: 761px) and (max-width: 1050px) {
+  .topbar { grid-template-columns: auto minmax(210px,1fr) auto; gap: 14px; }
+  .header-actions { gap: 8px; }
+}
+@media (max-width: 760px), (max-width: 1000px) and (max-height: 540px) and (pointer: coarse) {
+  .mobile-only { display: inline-flex; }
+  .topbar { flex: none; grid-template-columns: minmax(0,1fr) auto; min-height: 0; gap: 9px; padding: max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left)); }
+  .topbar .brand { display: none; }
+  #origin-form { gap: 0; border: 1px solid #d5c6b3; border-radius: 12px; background: #fffaf1; overflow: hidden; }
+  #origin-form:focus-within { outline: 2px solid var(--stamp); outline-offset: 1px; }
+  #origin-search { min-height: 44px; min-width: 0; border: 0; border-radius: 0; background: transparent; padding: 0 4px 0 33px; outline: none; }
+  .search-icon { left: 11px; top: 14px; border-color: #7e6759; }
+  .search-icon::after { background: #7e6759; }
+  #origin-submit { min-width: 44px; padding: 0 8px; border: 0; border-left: 1px solid #e6d9c5; border-radius: 0; color: var(--stamp); background: #f8efdf; }
+  #origin-submit:focus-visible { outline-offset: -3px; }
+  .reset-map { min-height: 46px; padding: 0 9px; }
+  .reset-status:not(:empty) { top: calc(max(6px,env(safe-area-inset-top)) + 60px); }
+  .mobile-switch { flex: none; z-index: 5; display: grid; grid-template-columns: 1.34fr 1fr 1fr; gap: 8px; padding: 6px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); background: #fffdf8; border-top: 1px solid #d9cbb6; }
+  .mobile-switch button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 48px; padding: 4px; border: 1px solid #ded3c3; border-radius: 10px; background: #fffdf8; color: #51483e; font-weight: 650; font-size: .92rem; white-space: nowrap; touch-action: manipulation; }
+  .mobile-switch [data-mobile-target="nearby"] { border-color: #d7b39e; background: #fff3df; color: #85351f; }
+  .mobile-switch button[aria-expanded="true"] { color: #fffaf0; background: var(--stamp); border-color: var(--stamp); }
+  .mobile-switch button:disabled { opacity: .5; }
+  .mobile-count { font-size: .78rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .mobile-count:empty { display: none; }
+  .map-origin-label { min-width: 70px; max-width: 56vw; padding: 3px 8px; }
+  .map-origin-label small { font-size: .7rem; }
+  .map-origin-pin { height: 40px; transform: scale(.84); transform-origin: 50% 0; }
+  #map { isolation: isolate; }
+  .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; margin: 3px 7px; padding: 0 44px 0 0; border-radius: 9px; background: #fffdf8eb; }
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show)::before { content: "© OpenStreetMap"; display: block; padding-left: 7px; color: #62594e; font: 11px/44px system-ui,sans-serif; }
+  .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-left: 8px; }
+  .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-size: 23px; background-position: center; background-repeat: no-repeat; }
+  .maplibregl-ctrl-attrib-inner a { display: inline-flex; align-items: center; min-height: 44px; }
+  #drawer-dismiss { display: none; position: absolute; inset: 0; z-index: 4; width: 100%; border: 0; background: #29211326; }
+  .explorer:is([data-mobile-view="nearby"],[data-mobile-view="rail"],[data-mobile-view="tools"]) #drawer-dismiss { display: block; }
+  .nearby-sheet, .rail-panel, .map-tools {
+    display: none; position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; max-height: calc(100% - 14px);
+    overflow-y: auto; overscroll-behavior: contain; padding: 0 max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));
+    border: 1px solid var(--paper-edge); border-bottom: 0; border-radius: 18px 18px 0 0;
+    box-shadow: 0 -5px 22px #34251121; background: #fffaf1; color: var(--ink);
+  }
+  [data-mobile-view="nearby"] .nearby-sheet, [data-mobile-view="rail"] .rail-panel { display: block; }
+  [data-mobile-view="tools"] .map-tools { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; }
+  .drawer-head h2 { margin: 0; font: 700 1.35rem/1.25 var(--ticket-type); }
+  .drawer-head p { margin: 3px 0 0; color: var(--paper-muted); font-size: .84rem; }
+  .drawer-close, .all-restaurants, .confirm-actions button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 5px 12px; border: 1px solid var(--paper-edge); border-radius: 9px; background: #fffdf8; color: var(--ink); font-size: .89rem; font-weight: 650; white-space: nowrap; }
+  .nearby-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 61px; padding: 9px 2px; border: 0; border-top: 1px dashed var(--paper-edge); background: transparent; text-align: left; }
+  .nearby-row:active, .nearby-row:hover { background: #f9eddc; }
+  .nearby-name { display: block; font: 700 1.03rem/1.35 var(--ticket-type); overflow-wrap: anywhere; }
+  .nearby-row .dish-line { margin: 3px 0 0; font-size: .84rem; }
+  .nearby-row .dish-line > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nearby-row .row-distance { color: var(--paper-muted); font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .all-restaurants { width: 100%; margin-top: 6px; background: #f7e9d6; border-color: #dbc2a4; color: #7c3b24; }
+  .nearby-sheet .empty { padding: 12px 0; }
+  .rail-board { border-radius: 10px 10px 3px 3px; padding: 7px 9px; }
+  .rail-line-picker, .rail-station-picker, #rail-city { min-height: 48px; min-width: 48px; }
+  .rail-board select { font-size: 16px; }
+  .rail-track { margin: 9px 0 0; gap: 6px; }
+  .rail-track button { min-height: 48px; font-size: .87rem; }
+  .map-tools .drawer-head { width: 100%; padding-bottom: 2px; }
+  .map-tools .map-toolbar, .map-tools .map-footer, .tools-extras, .tools-extras .header-extras { display: contents; }
+  .map-tools .map-button, .map-tools .wish-open, .map-tools .profile { position: static; display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 48px; padding: 4px 7px; border: 1px solid #decebb; border-radius: 9px; background: #fffcf6; color: var(--ink); box-shadow: none; font-size: .9rem; font-weight: 650; }
+  .map-tools #rail-reopen { display: none; }
+  .map-tools [aria-pressed="true"] { background: #eaf1e6; border-color: #a3b49c; color: #284332; }
+  .map-tools .map-button, .map-tools .wish-open { flex: 1 1 calc(50% - 4px); }
+  .map-tools .fit, .map-tools .locate-origin { order: 1; }
+  .map-tools #map-zoom-in, .map-tools #map-zoom-out { order: 2; }
+  .map-tools #back-city, .map-tools .wish-open { order: 3; }
+  .map-tools:has(#locate-origin[hidden]) .fit, .map-tools:has(#back-city[hidden]) .wish-open { flex-basis: 100%; }
+  .map-tools .wish-open { color: var(--stamp); }
+  .map-tools .profile { order: 5; min-height: 44px; border: 0; padding: 0 2px; color: var(--paper-muted); background: transparent; font-size: .8rem; }
+  .map-tools .map-key { position: static; flex: 1 1 auto; order: 4; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 0; border: 0; background: transparent; box-shadow: none; font-size: .78rem; }
+  .pick-hint, .origin-confirm { position: absolute; z-index: 3; inset: auto max(10px,env(safe-area-inset-right)) 26px max(10px,env(safe-area-inset-left)); max-width: none; margin: 0 auto; padding: 8px 10px; border: 1px solid var(--paper-edge); border-radius: 12px; box-shadow: var(--shadow); background: #fffaf1; color: var(--ink); }
+  .pick-hint { justify-content: space-between; max-width: 395px; gap: 6px; }
+  .pick-hint .text-button { padding-inline: 7px; }
+  .origin-confirm { max-width: 390px; }
+  .confirm-location { display: flex; gap: 8px; align-items: baseline; margin: 0 0 7px; overflow-wrap: anywhere; }
+  .confirm-location small { flex: none; color: var(--paper-muted); }
+  .confirm-location strong { font-size: .92rem; }
+  .confirm-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 9px; }
+  .confirm-actions .primary { background: var(--stamp); color: #fffaf2; border-color: var(--stamp); }
+  .directory-heading { gap: 9px; }
+  .directory-ticket { position: relative; }
+  .directory-ticket .links, .directory-ticket .dish-line a { display: none; }
+  .directory-ticket .place-name::after { content: ""; position: absolute; inset: 0; }
+  .directory-ticket:focus-within { outline: 2px solid var(--stamp); }
+  .selection-panel { inset: auto 0 0; width: 100%; max-height: 59%; border-radius: 16px 16px 0 0; background: var(--shell); padding: 0 max(5px,env(safe-area-inset-right)) 0 max(5px,env(safe-area-inset-left)); animation: detail-enter .16s ease-out; }
+  .food-ticket { padding: 7px 5px 0; }
+  #close-detail, #wish-close { width: 46px; height: 46px; }
+  .ticket-overline { padding-right: 48px; }
+  .ticket-actions button, .film-cuts button, .wish-place { min-height: 46px; }
+  .film-frame a, .ticket-address a, .ticket-amount a, .ticket-sources a, .ticket-back > a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .mobile-switch { gap: 6px; grid-template-columns: 1.48fr 1fr 1fr; }
+  .mobile-switch button { gap: 5px; }
+  #origin-search { font-size: 16px; }
+}
+@media (max-width: 760px) and (max-height: 650px), (max-width: 1000px) and (max-height: 540px) and (pointer: coarse) {
+  .selection-panel { max-height: 72%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rail-track::after { transition: none; }
+  .selection-panel { animation: none; }
   .food-ticket.has-turned .ticket-face:not([hidden]), .food-ticket .wish-stamp:not([hidden]) { animation: none; }
 }
