@@ -62,8 +62,11 @@ document.addEventListener("map-restaurant-selected", () => {
 document.addEventListener("map-ticket-closed", () => {
   if (!mobile.matches) return;
   if (ticketReturn) {
-    showView(ticketReturn.view);
-    ticketReturn.trigger?.focus({ preventScroll: true });
+    const { view, trigger } = ticketReturn;
+    const panel = get(view === "directory" ? "directory-panel" : "nearby-sheet");
+    const returnToRow = panel.contains(trigger);
+    showView(view, !returnToRow);
+    if (returnToRow) trigger.focus({ preventScroll: true });
     ticketReturn = null;
   } else {
     viewButtons[0].focus({ preventScroll: true });
