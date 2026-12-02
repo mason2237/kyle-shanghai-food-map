@@ -37,7 +37,9 @@ document.getElementById("sheet-directory").addEventListener("click", () => showV
 document.addEventListener("map-directory-requested", () => {
   if (mobile.matches) showView("directory");
 });
-document.addEventListener("map-origin-selected", () => setSheetExpanded(false));
+document.addEventListener("map-origin-selected", (event) => {
+  setSheetExpanded(Boolean(event.detail.fromRail && window.matchMedia("(min-height: 740px)").matches));
+});
 
 let swipeStart;
 sheet.addEventListener("touchstart", (event) => {

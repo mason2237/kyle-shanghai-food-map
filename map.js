@@ -1,4 +1,7 @@
 import "./places.js";
+import { node, link, videoUrl, timecode, navigation, isCreatorPrice, dishLine, distanceLabel, makeTicket } from "./food-ticket.js?v=3";
+import { createWishList } from "./wish-list.js?v=3";
+import { createStationBrowser } from "./station-browser.js?v=3";
 import { center, bounds, mapStyle, featureCollection, foodLayers, stationLayers, metroLayerIds } from "./map-style.js?v=2";
 import { locationSearch } from "./location-search.js?v=2";
 import { installMarkerImages } from "./marker-images.js?v=2";
@@ -22,6 +25,7 @@ const locateButton = el("locate-origin");
 const mobileRestaurantCount = el("mobile-restaurant-count");
 const mobileRestaurantLabel = el("mobile-restaurant-label");
 const tabs = [...document.querySelectorAll("[data-mode]")];
+const wishes = createWishList(placesById, selectPlace);
 const originSearch = locationSearch(chooseSearchResult, (query) => places.filter((place) => matchesDish(place, query)).length);
 
 let map;
@@ -38,85 +42,12 @@ let visible = [];
 let origin;
 let picking = false;
 let metroVisible = true;
-
-function node(tag, className, text) {
-  const item = document.createElement(tag);
-  if (className) item.className = className;
-  if (text != null) item.textContent = text;
-  return item;
-}
-
-function link(label, href) {
-  const item = node("a", "", label);
-  item.href = href;
-  item.target = "_blank";
-  item.rel = "noopener";
-  return item;
-}
-
-function videoUrl(place, time) {
-  const url = new URL(`https://www.bilibili.com/video/${place.video}/`);
-  if (Number.isFinite(time)) url.searchParams.set("t", time);
-  return url.href;
-}
-
-function timecode(seconds) {
-  return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
-}
-
-function navigation(place) {
-  return place.mapUrl || `https://uri.amap.com/search?keyword=${encodeURIComponent(place.name + " " + place.address)}&city=%E4%B8%8A%E6%B5%B7`;
-}
-
-function isCreatorPrice(item) {
-  return item.source === "description" || item.source === "comment";
-}
+let stationBrowser;
 
 function matchesDish(place, query) {
   const terms = [place.cuisine, place.dishes, ...place.prices.map((item) => item.dish)];
   const normalized = query.normalize("NFKC").toLowerCase();
   return terms.some((term) => term && term.normalize("NFKC").toLowerCase().includes(normalized));
-}
-
-function dishLine(place) {
-  const amount = place.prices.find((item) => item.source === "video")
-    || place.prices.find(isCreatorPrice) || place.prices[0];
-  const line = node("div", "dish-line");
-  if (!amount) {
-    line.append(node("span", "", place.dishes || place.cuisine), node("small", "", "价格待核对"));
-    return line;
-  }
-  const value = String(amount.value).trim();
-  const cost = `${value.startsWith("约") ? "约 " : ""}¥${value.replace(/^约\s*/, "")}/${amount.unit}`;
-  line.append(node("span", "priced-dish", `${amount.dish} ${cost}`));
-  const labels = { external: "外部参考", description: "作者简介", comment: "作者回复" };
-  const label = amount.source === "video" ? `视频 ${timecode(amount.time)}` : labels[amount.source];
-  line.append(link(label, amount.url || videoUrl(place, amount.time)));
-  return line;
-}
-
-function makeProof(place) {
-  const proof = node("details", "proof");
-  const list = node("ul");
-  if (place.where && Number.isFinite(place.time)) {
-    const entry = node("li", "", `${place.where} · `);
-    entry.append(link(timecode(place.time), videoUrl(place, place.time)));
-    list.append(entry);
-  }
-  for (const item of place.prices) {
-    const entry = node("li", "", `${item.dish} ¥${item.value} / ${item.unit} · `);
-    const label = item.source === "video" ? `视频 ${timecode(item.time)}` : item.label;
-    entry.append(link(label, item.url || videoUrl(place, item.time)));
-    list.append(entry);
-  }
-  for (const item of place.sources || []) {
-    const entry = node("li");
-    entry.append(link(item.label, item.url));
-    list.append(entry);
-  }
-  if (!list.children.length) return null;
-  proof.append(node("summary", "", "查看核对出处"), list);
-  return proof;
 }
 
 function distanceMeters(start, end) {
@@ -128,50 +59,39 @@ function distanceMeters(start, end) {
   return 6371008.8 * 2 * Math.asin(Math.min(1, Math.sqrt(halfChord)));
 }
 
-function distanceLabel(distance) {
-  if (distance < 10) return "约 10 米内";
-  if (distance < 1000) return `${Math.round(distance / 10) * 10} 米`;
-  return `${(distance / 1000).toFixed(1)} 公里`;
-}
-
 function coordinatesOf(place) {
   const [lat, lng] = place.coords;
   return [lng, lat];
 }
 
-function makeCard({ place, distance, rank }, detail = false) {
-  const card = node("article", "card");
+function makeCard({ place, distance, rank }) {
+  const card = node("article", "card directory-ticket");
   card.dataset.place = place.id;
+  const meta = node("div", "card-meta");
+  meta.append(node("span", "kind", [place.district, place.cuisine].filter(Boolean).join(" · ")));
+  const stamp = node("span", "wish-stamp mini-stamp", "想吃");
+  stamp.dataset.wishStamp = place.id;
+  stamp.hidden = !wishes.has(place.id);
+  meta.append(stamp);
   const heading = node("h2");
   if (rank) heading.append(node("span", "list-rank", String(rank)));
-  if (detail) {
-    heading.append(document.createTextNode(place.name));
-  } else {
-    const nameButton = node("button", "place-name", place.name);
-    nameButton.type = "button";
-    nameButton.addEventListener("click", () => selectPlace(place));
-    heading.append(nameButton);
-  }
+  const nameButton = node("button", "place-name", place.name);
+  nameButton.type = "button";
+  nameButton.addEventListener("click", () => selectPlace(place));
+  heading.append(nameButton);
   const title = node("div", "card-title");
   title.append(heading);
-  if (Number.isFinite(distance)) title.append(node("span", "distance", `直线 ${distanceLabel(distance)}`));
-  const meta = node("div", "card-meta");
-  meta.append(node("span", "kind", place.cuisine), node("span", "", place.district || "区域待核对"));
-  if (place.status) meta.append(node("span", "status", place.status));
-  if (place.approximate || !place.coords) meta.append(node("span", "location-status", place.coords ? "大致位置" : "点位待核对"));
-  card.append(title, dishLine(place), meta);
-  if (place.address) card.append(node("p", "address", place.address));
-  if (place.prices.length && place.dishes) card.append(node("p", "dish", place.dishes));
-  if (place.note) card.append(node("p", "note", place.note));
+  if (Number.isFinite(distance)) title.append(node("span", "distance", "直线 " + distanceLabel(distance)));
+  card.append(meta, title, dishLine(place));
+  const address = [place.status, place.approximate ? "大致位置" : !place.coords ? "点位待核对" : "", place.address].filter(Boolean).join(" · ");
+  if (address) card.append(node("p", "address", address));
   const actions = node("div", "links");
-  actions.append(link(Number.isFinite(place.time) ? `原片 ${timecode(place.time)}` : "查看原片", videoUrl(place, place.time)));
+  const open = node("button", "open-ticket", "看饭票");
+  open.type = "button";
+  open.addEventListener("click", () => selectPlace(place));
+  actions.append(open, link(Number.isFinite(place.time) ? "原片 " + timecode(place.time) : "查看原片", videoUrl(place, place.time)));
   if (place.address && place.status !== "旧址") actions.append(link("高德地图", navigation(place)));
-  const date = node("time", "video-date", place.date);
-  date.dateTime = place.date;
-  actions.append(date);
   card.append(actions);
-  const proof = makeProof(place);
-  if (proof) card.append(proof);
   return card;
 }
 
@@ -235,7 +155,8 @@ function fitMap() {
   const area = new maplibregl.LngLatBounds();
   points.forEach((point) => area.extend(point));
   const height = map.getContainer().clientHeight;
-  const padding = { top: Math.min(origin ? 130 : 78, height * .31), right: 42, bottom: Math.min(76, height * .21), left: 42 };
+  const narrow = map.getContainer().clientWidth < 530;
+  const padding = { top: Math.min(origin ? 130 : 78, height * .54), right: narrow ? 76 : 52, bottom: Math.min(76, height * .28), left: narrow ? 48 : 42 };
   const camera = map.cameraForBounds(area, { padding, maxZoom: origin ? 15.3 : 13.5 });
   if (camera) map.easeTo({ ...camera, duration: reduceMotion.matches ? 0 : 250 });
 }
@@ -249,7 +170,7 @@ function selectPlace(place, fromMap = false) {
   selected = place.id;
   const entry = visible.find((item) => item.place.id === selected);
   const distance = origin && place.coords ? distanceMeters(origin.coordinates, coordinatesOf(place)) : undefined;
-  el("selected-card").replaceChildren(makeCard(entry || { place, distance }, true));
+  el("selected-card").replaceChildren(makeTicket(entry || { place, distance }, origin?.name, wishes));
   detailPanel.hidden = false;
   detailPanel.scrollTop = 0;
   sheet.hidden = true;
@@ -408,6 +329,7 @@ function render(followMatches = false) {
   const content = visible.map((entry) => makeCard(entry));
   cards.replaceChildren(...(content.length ? content : [emptyResults()]));
   renderSheet();
+  stationBrowser?.sync(origin, origin ? rangeSummary() : "");
 
   cards.scrollTop = 0;
   directoryPanel.scrollTop = 0;
@@ -419,13 +341,13 @@ function render(followMatches = false) {
   layerData();
 }
 
-function setOrigin(item) {
+function setOrigin(item, fromRail = false) {
   origin = item;
   radius.value = "1";
-  originSearch.setValue(item.type === "地图选点" ? "" : item.name);
+  originSearch.setValue(fromRail || item.type === "地图选点" ? "" : item.name);
   setPicking(false);
   render();
-  document.dispatchEvent(new CustomEvent("map-origin-selected", { detail: { mapAvailable: Boolean(map) } }));
+  document.dispatchEvent(new CustomEvent("map-origin-selected", { detail: { mapAvailable: Boolean(map), fromRail } }));
   fitMap();
 }
 
@@ -580,6 +502,14 @@ fetch("metro.geojson").then((response) => {
     aliases: properties.aliases, context: properties.lines
   }));
   originSearch.setCatalog([...stations, ...restaurantLocations]);
+  stationBrowser = createStationBrowser(metro, stations, (station) => setOrigin(station, true), clearOrigin, distanceMeters);
+  if (!origin && !selected && !picking && !dishQuery && !district.value && !price.value
+      && !el("origin-search").value && document.activeElement !== el("origin-search")
+      && document.querySelector(".explorer").dataset.mobileView === "map") {
+    stationBrowser?.open();
+  } else {
+    stationBrowser?.sync(origin, origin ? rangeSummary() : "");
+  }
 }).catch(() => {
   metroButton.disabled = true;
   mapWarning = "当前无法读取地铁数据。可以搜索地名或在地图上选点。";
@@ -618,14 +548,16 @@ el("reset").addEventListener("click", () => {
   mode = "mapped";
   filterRestaurants();
 });
-el("clear-origin").addEventListener("click", () => {
+function clearOrigin() {
   origin = null;
-  originSearch.setValue("");
+  setPicking(false);
+  originSearch.setValue(dishQuery);
   radius.value = "";
   mode = "mapped";
   render();
   fitMap();
-});
+}
+el("clear-origin").addEventListener("click", clearOrigin);
 fitButton.addEventListener("click", fitMap);
 locateButton?.addEventListener("click", () => {
   closeDetail();
@@ -641,7 +573,7 @@ metroButton.addEventListener("click", () => {
   el("station-key").hidden = !metroVisible;
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || el("wish-dialog").open || document.activeElement === el("origin-search")) return;
   if (picking) setPicking(false);
   else if (selected) closeDetail();
 });
