@@ -1,4 +1,4 @@
-import { bounds, center } from "./map-style.js";
+import { bounds, center } from "./map-style.js?v=2";
 
 const canonical = (value) => (value || "").normalize("NFKC").toLowerCase().replace(/[\s·.,，。()（）]/g, "");
 const stationName = (value) => canonical(value).replace(/(?:地铁站|地铁|站)$/, "");
@@ -50,12 +50,13 @@ async function geocode(query, signal) {
 
 function deduplicate(items) {
   return items.filter((item, index) => !items.slice(0, index).some((other) =>
+    item.coordinates && other.coordinates && item.type === other.type &&
     canonical(item.name) === canonical(other.name) &&
     Math.hypot(item.coordinates[0] - other.coordinates[0], item.coordinates[1] - other.coordinates[1]) < .002
   ));
 }
 
-export function locationSearch(onSelect) {
+export function locationSearch(onSelect, countDishMatches) {
   const form = document.getElementById("origin-form");
   const input = document.getElementById("origin-search");
   const submit = document.getElementById("origin-submit");
@@ -109,7 +110,7 @@ export function locationSearch(onSelect) {
     request?.abort();
     request = null;
     submit.disabled = false;
-    submit.textContent = "搜索地名";
+    submit.textContent = "搜索";
   }
 
   function clearSuggestions() {
@@ -128,10 +129,23 @@ export function locationSearch(onSelect) {
     onSelect(item);
   }
 
+  function localMatches(text) {
+    const query = text.trim();
+    const matches = candidates(catalog, query);
+    const count = query && countDishMatches(query);
+    if (count) {
+      const firstPartial = matches.findIndex((item) => item.rank > 0);
+      matches.splice(firstPartial < 0 ? matches.length : firstPartial, 0, {
+        name: query, type: "菜品", context: `全市 ${count} 家匹配 · 筛选餐厅`, rank: 0
+      });
+    }
+    return matches;
+  }
+
   function showLocal() {
     cancelRequest();
     setMessage("");
-    showOptions(candidates(catalog, input.value));
+    showOptions(localMatches(input.value));
   }
 
   input.addEventListener("input", (event) => {
@@ -180,22 +194,23 @@ export function locationSearch(onSelect) {
     const query = input.value.trim();
     clearSuggestions();
     if (!query) {
-      setMessage("输入上海的地名、站名或街道门牌。");
+      setMessage("输入上海的地名、站名、餐厅或菜品。");
       input.focus();
       return;
     }
-    const local = candidates(catalog, query);
+    const local = localMatches(query);
     const exact = local.filter((item) => item.rank === 0);
     if (exact.length === 1) return choose(exact[0]);
     if (exact.length > 1) {
       showOptions(exact);
       return;
     }
+    showOptions(local);
     const key = canonical(query);
     if (cache.has(key)) {
       const matches = deduplicate([...local, ...cache.get(key)]).slice(0, 10);
       showOptions(matches);
-      if (!matches.length) setMessage("上海范围内没有找到这个地名。试试完整地名或地图选点。");
+      if (!matches.length) setMessage("没有匹配的餐厅、菜品或地点。可以换个关键词，或在地图上选点。");
       return;
     }
     const controller = new AbortController();
@@ -210,7 +225,7 @@ export function locationSearch(onSelect) {
       cache.set(key, online);
       const matches = deduplicate([...local, ...online]).slice(0, 10);
       showOptions(matches);
-      if (!matches.length) setMessage("上海范围内没有找到这个地名。试试完整地名或地图选点。");
+      if (!matches.length) setMessage("没有匹配的餐厅、菜品或地点。可以换个关键词，或在地图上选点。");
     } catch {
       if (request !== controller) return;
       showOptions(local);

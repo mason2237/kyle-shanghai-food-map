@@ -82,7 +82,7 @@ const metroLayers = [
   },
   {
     id: "metro-lines", type: "line", source: "metro", filter: isLine, layout: roundLine,
-    paint: { "line-color": ["get", "color"], "line-width": railWidth, "line-opacity": .83 }
+    paint: { "line-color": ["get", "color"], "line-width": railWidth, "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, .42, 12, .64, 15, .87] }
   },
   {
     id: "metro-stations", type: "circle", source: "metro", filter: isPoint, minzoom: 10.2,
@@ -124,17 +124,9 @@ const overlayLayers = [
     paint: { "text-color": "#fff" }
   },
   {
-    id: "food-selection", type: "circle", source: "restaurants", filter: ["!", ["has", "point_count"]],
-    paint: {
-      "circle-radius": 13, "circle-color": "#f5bf91", "circle-stroke-color": "#b94225", "circle-stroke-width": 2,
-      "circle-opacity": ["case", ["boolean", ["feature-state", "selected"], false], .8, 0],
-      "circle-stroke-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0]
-    }
-  },
-  {
     id: "food-single", type: "symbol", source: "restaurants", filter: ["!", ["has", "point_count"]],
     layout: {
-      "icon-image": ["case", ["get", "closed"], "restaurant-closed-pin", "restaurant-pin"],
+      "icon-image": ["case", ["get", "closed"], "restaurant-closed-pin", ["get", "approximate"], "restaurant-approximate-pin", "restaurant-pin"],
       "icon-anchor": "bottom", "icon-allow-overlap": true, "icon-ignore-placement": true,
       "icon-size": ["interpolate", ["linear"], ["zoom"], 9, .78, 14, .92, 17, 1.03]
     }

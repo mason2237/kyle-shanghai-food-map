@@ -32,7 +32,7 @@ function sprite(width, height, draw) {
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-function restaurantPin(color) {
+function restaurantPin(color, approximate = false) {
   return sprite(38, 44, (context) => {
     context.beginPath();
     context.moveTo(19, 42);
@@ -47,12 +47,22 @@ function restaurantPin(color) {
     context.lineWidth = 2.5;
     context.strokeStyle = "#fff";
     context.stroke();
+    if (approximate) {
+      context.strokeStyle = "#ffe3cf";
+      context.lineWidth = 1.5;
+      context.setLineDash([3, 2]);
+      context.beginPath();
+      context.arc(19, 18.5, 13, 0, Math.PI * 2);
+      context.stroke();
+      context.setLineDash([]);
+    }
     utensils(context, 10.5, 10.5);
   });
 }
 
 export function installMarkerImages(map) {
   map.addImage("restaurant-pin", restaurantPin("#b94225"), { pixelRatio: 2 });
+  map.addImage("restaurant-approximate-pin", restaurantPin("#b94225", true), { pixelRatio: 2 });
   map.addImage("restaurant-closed-pin", restaurantPin("#64596b"), { pixelRatio: 2 });
   map.addImage("restaurant-cutlery", sprite(20, 19, (context) => utensils(context, 1, 1)), { pixelRatio: 2 });
 }

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="按上海地名、地铁站或地图选点，找附近 Kyle 探过的餐厅。">
+  <meta name="description" content="搜上海地名、地铁站、餐厅或菜品，查看 Kyle 探店的菜价和附近餐厅。">
   <meta name="theme-color" content="#f6f7fb">
   <title>Kyle 的上海饭图</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="maplibre/maplibre-gl.js"></script>
-  <script type="module" src="mobile-view.js"></script>
-  <script type="module" src="map.js"></script>
+  <script type="module" src="mobile-view.js?v=2"></script>
+  <script type="module" src="map.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -20,13 +20,13 @@
       <span><strong>上海饭图</strong><small>Kyle 的探店地图</small></span>
     </a>
     <div class="origin-search">
-      <form id="origin-form" role="search" aria-label="搜索出发点">
-        <label class="sr-only" for="origin-search">搜索上海地名、地铁站或地址</label>
+      <form id="origin-form" role="search" aria-label="搜索上海饭图">
+        <label class="sr-only" for="origin-search">搜索地点、地铁站、餐厅或菜品</label>
         <span class="search-icon" aria-hidden="true"></span>
-        <input id="origin-search" type="search" placeholder="搜地名或地铁站" autocomplete="off" enterkeyhint="search" aria-controls="origin-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
-        <button type="submit" class="primary" id="origin-submit">搜索地名</button>
+        <input id="origin-search" type="search" placeholder="搜地名、餐厅或菜品" autocomplete="off" enterkeyhint="search" aria-controls="origin-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+        <button type="submit" class="primary" id="origin-submit">搜索</button>
       </form>
-      <div id="origin-results" class="origin-results" role="listbox" aria-label="出发点搜索结果" hidden></div>
+      <div id="origin-results" class="origin-results" role="listbox" aria-label="搜索结果" hidden></div>
       <p id="search-message" class="search-message" role="status" hidden></p>
     </div>
     <a class="profile" href="https://space.bilibili.com/523810892" target="_blank" rel="noopener">Kyle 的 B 站主页</a>
@@ -58,10 +58,8 @@
           </label>
         </div>
         <div class="filters" aria-label="筛选餐厅">
-          <label class="restaurant-search">
-            <span class="sr-only">筛选店名或菜品</span>
-            <input id="search" type="search" placeholder="筛选店名或菜品">
-          </label>
+          <button class="dish-filter" type="button" id="dish-filter" hidden></button>
+
           <label class="select"><span class="sr-only">行政区</span><select id="district"><option value="">全部区域</option></select></label>
           <label class="select"><span class="sr-only">价格来源</span><select id="price"><option value="">全部价格</option><option value="video">视频内价格</option><option value="creator">简介或作者回复</option><option value="external">有外部参考价</option><option value="unknown">价格待核对</option></select></label>
         </div>
@@ -76,23 +74,36 @@
       <div class="cards" id="cards"></div>
     </aside>
     <section id="map-panel" class="map-panel" aria-label="交互地图">
-      <div id="map" aria-label="上海地铁和餐厅地图"></div>
-      <div class="map-toolbar">
-        <button id="pick-origin" class="map-button" type="button" aria-pressed="false" disabled><span class="target-icon" aria-hidden="true"></span><span>地图选点</span></button>
-        <button id="toggle-metro" class="map-button" type="button" aria-pressed="true" disabled><span class="metro-icon" aria-hidden="true"></span><span>地铁</span></button>
-        <button id="fit" class="map-button fit" type="button">查看全部点位</button>
+      <div class="map-stage">
+        <div id="map" aria-label="上海地铁和餐厅地图"></div>
+        <div class="map-toolbar">
+          <button id="pick-origin" class="map-button" type="button" aria-pressed="false" disabled><span class="target-icon" aria-hidden="true"></span><span>地图选点</span></button>
+          <button id="toggle-metro" class="map-button" type="button" aria-pressed="true" disabled><span class="metro-icon" aria-hidden="true"></span><span>地铁</span></button>
+          <button id="fit" class="map-button fit" type="button">查看全市</button>
+        </div>
+        <button id="locate-origin" class="map-button locate-origin" type="button" hidden><span class="target-icon" aria-hidden="true"></span>回到出发点</button>
+        <div id="pick-hint" class="pick-hint" hidden>
+          <span>点击地图设置出发点</span>
+          <button id="pick-center" class="text-button" type="button">使用地图中心</button>
+        </div>
+        <p class="map-message" id="map-message" role="status" hidden></p>
+        <div class="map-key" aria-label="地图图例">
+          <span><i class="key-restaurant"></i>餐厅图钉</span>
+          <span id="station-key"><i class="key-station"></i>地铁站</span>
+          <span id="origin-key" hidden><i class="key-origin"></i>出发点</span>
+        </div>
       </div>
-      <button id="locate-origin" class="map-button locate-origin" type="button" hidden><span class="target-icon" aria-hidden="true"></span>回到出发点</button>
-      <div id="pick-hint" class="pick-hint" hidden>
-        <span>点击地图设置出发点</span>
-        <button id="pick-center" class="text-button" type="button">使用地图中心</button>
-      </div>
-      <p class="map-message" id="map-message" role="status" hidden></p>
-      <div class="map-key" aria-label="地图图例">
-        <span><i class="key-restaurant"></i>餐厅图钉</span>
-        <span id="station-key"><i class="key-station"></i>地铁站</span>
-        <span id="origin-key" hidden><i class="key-origin"></i>出发点</span>
-      </div>
+      <section id="nearby-sheet" class="nearby-sheet" aria-label="附近餐厅速览" hidden>
+        <div class="sheet-head">
+          <button type="button" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-results"><span id="sheet-summary"></span><span class="sheet-chevron" aria-hidden="true"></span></button>
+          <button type="button" class="text-button" id="sheet-directory">完整列表</button>
+        </div>
+        <div id="sheet-results"></div>
+      </section>
+      <section id="selection-panel" class="selection-panel" tabindex="-1" aria-label="餐厅详情" hidden>
+        <button type="button" id="close-detail" aria-label="关闭餐厅详情">×</button>
+        <div id="selected-card"></div>
+      </section>
     </section>
   </main>
   <nav class="mobile-switch" aria-label="手机视图">
