@@ -66,11 +66,12 @@ const roadLabels = {
 };
 
 const placeLabels = {
-  id: "locality-labels", type: "symbol", source: "streets", "source-layer": "place", minzoom: 8,
-  filter: isClass("city", "town", "suburb", "neighbourhood", "quarter", "borough", "village"),
+  id: "locality-labels", type: "symbol", source: "streets", "source-layer": "place", minzoom: 6,
+  filter: ["step", ["zoom"], isClass("city", "town"), 9, isClass("city", "town", "suburb", "neighbourhood", "quarter", "borough", "village")],
   layout: {
     "text-field": localName, "text-font": ["Noto Sans Bold"], "text-padding": 8,
-    "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 13, 13, 17, 15]
+    "text-variable-anchor": ["top", "bottom", "left", "right"], "text-radial-offset": .5,
+    "text-size": ["interpolate", ["linear"], ["zoom"], 7, 13, 9, 11, 13, 13, 17, 15]
   },
   paint: { "text-color": "#6e6776", "text-halo-color": "#f8f7f4", "text-halo-width": 1.5 }
 };
@@ -111,7 +112,7 @@ const metroLayers = [
 const overlayLayers = [
   {
     id: "food-cluster", type: "circle", source: "restaurants", filter: ["has", "point_count"],
-    paint: { "circle-radius": 21.5, "circle-color": "#b94225", "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 }
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 13, 10, 17, 12, 21.5], "circle-color": "#b94225", "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 }
   },
   {
     id: "food-cluster-text", type: "symbol", source: "restaurants", filter: ["has", "point_count"],
@@ -119,16 +120,17 @@ const overlayLayers = [
       "icon-image": "restaurant-cutlery", "icon-offset": [-9, 0], "icon-size": .86,
       "icon-allow-overlap": true, "icon-ignore-placement": true,
       "text-field": ["to-string", ["get", "point_count"]], "text-font": ["Noto Sans Bold"],
-      "text-size": 14, "text-offset": [.65, 0], "text-allow-overlap": true, "text-ignore-placement": true
+      "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 12, 14],
+      "text-offset": ["step", ["zoom"], ["literal", [0, 0]], 11, ["literal", [.65, 0]]], "text-allow-overlap": true, "text-ignore-placement": true
     },
-    paint: { "text-color": "#fff" }
+    paint: { "text-color": "#fff", "icon-opacity": ["step", ["zoom"], 0, 11, 1] }
   },
   {
     id: "food-single", type: "symbol", source: "restaurants", filter: ["!", ["has", "point_count"]],
     layout: {
       "icon-image": ["case", ["get", "closed"], "restaurant-closed-pin", ["get", "approximate"], "restaurant-approximate-pin", "restaurant-pin"],
       "icon-anchor": "bottom", "icon-allow-overlap": true, "icon-ignore-placement": true,
-      "icon-size": ["interpolate", ["linear"], ["zoom"], 9, .78, 14, .92, 17, 1.03]
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 7, .6, 9, .78, 14, .92, 17, 1.03]
     }
   },
   {
@@ -147,7 +149,7 @@ export function mapStyle() {
     sources: {
       streets: { type: "vector", url: "https://tiles.openfreemap.org/planet/latest" },
       metro: { type: "geojson", data: featureCollection(), attribution: '地铁 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>' },
-      restaurants: { type: "geojson", data: featureCollection(), promoteId: "id", cluster: true, clusterMaxZoom: 16, clusterRadius: 53 },
+      restaurants: { type: "geojson", data: featureCollection(), promoteId: "id", cluster: true, clusterMaxZoom: 16, clusterRadius: 24 },
       origin: { type: "geojson", data: featureCollection() }
     },
     layers: [...osmLayers, ...metroLayers.slice(0, 3), metroLayers[3], roadLabels, placeLabels, ...overlayLayers]

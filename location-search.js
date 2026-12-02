@@ -1,4 +1,4 @@
-import { bounds, center } from "./map-style.js?v=2";
+import { bounds, center } from "./map-style.js?v=5";
 
 const canonical = (value) => (value || "").normalize("NFKC").toLowerCase().replace(/[\s·.,，。()（）]/g, "");
 const stationName = (value) => canonical(value).replace(/(?:地铁站|地铁|站)$/, "");

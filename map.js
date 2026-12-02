@@ -1,9 +1,9 @@
 import "./places.js";
 import { node, link, videoUrl, timecode, navigation, isCreatorPrice, dishLine, distanceLabel, makeTicket } from "./food-ticket.js?v=4";
 import { createWishList } from "./wish-list.js?v=4";
-import { createStationBrowser } from "./station-browser.js?v=4";
-import { center, bounds, mapStyle, featureCollection, foodLayers, stationLayers, metroLayerIds } from "./map-style.js?v=2";
-import { locationSearch } from "./location-search.js?v=2";
+import { createStationBrowser } from "./station-browser.js?v=5";
+import { center, bounds, mapStyle, featureCollection, foodLayers, stationLayers, metroLayerIds } from "./map-style.js?v=5";
+import { locationSearch } from "./location-search.js?v=5";
 import { installMarkerImages } from "./marker-images.js?v=2";
 
 const places = window.KYLE_PLACES;
@@ -44,7 +44,11 @@ let origin;
 let picking = false;
 let metroVisible = true;
 let stationBrowser;
-let startWhenReady = true;
+let cityExtent = bounds;
+let followingOverview = true;
+const minZoom = 6;
+const maxZoom = 18.6;
+const firstTicket = chooseFirstTicket();
 let proposedOrigin;
 let previewMarker;
 let hitRequest = 0;
@@ -70,22 +74,16 @@ function coordinatesOf(place) {
   return [lng, lat];
 }
 
-function chooseHomeStation(stations) {
-  const key = "kyle-shanghai-food-map:home-station:v1";
-  const restaurants = places.filter((place) => place.coords && place.status !== "旧址")
-    .map((place) => ({ point: coordinatesOf(place), precise: !place.approximate }));
-  const eligible = stations.filter((station) => {
-    const nearby = restaurants.filter(({ point }) => distanceMeters(station.coordinates, point) <= 1000);
-    return nearby.length >= 3 && nearby.some(({ precise }) => precise);
-  });
-  const pool = eligible.length ? eligible : stations;
+function chooseFirstTicket() {
+  const key = "kyle-shanghai-food-map:first-ticket:v1";
+  const candidates = places.filter((place) => place.coords && !place.approximate && place.status !== "旧址");
+  if (!candidates.length) return null;
   let saved;
-  try { saved = localStorage.getItem(key); } catch { /* Storage can be disabled. */ }
-  const previous = pool.find((station) => station.name === saved);
-  if (previous) return previous;
-  const home = pool[Math.floor(Math.random() * pool.length)];
-  try { localStorage.setItem(key, home.name); } catch { /* Keep this visit's starting point in memory. */ }
-  return home;
+  try { saved = localStorage.getItem(key); } catch { /* Storage is optional. */ }
+  if (candidates.some((place) => place.id === saved)) return saved;
+  const id = candidates[Math.floor(Math.random() * candidates.length)].id;
+  try { localStorage.setItem(key, id); } catch { /* Keep the ticket for this visit. */ }
+  return id;
 }
 
 function makeCard({ place, distance, rank }) {
@@ -163,7 +161,43 @@ function renderSheet() {
   el("sheet-results").replaceChildren(...(entries.length ? entries : [emptyResults()]));
 }
 
+function isCityOverview() {
+  return !origin && !dishQuery && !district.value && !price.value && mode === "mapped";
+}
+
+function cityPadding() {
+  const { clientWidth, clientHeight } = el("map");
+  const side = Math.min(32, Math.round(clientWidth * .065));
+  return { left: side, right: side, top: Math.min(phone.matches ? 30 : 74, clientHeight * .18), bottom: Math.min(55, clientHeight * .18) };
+}
+
+function frameCity() {
+  followingOverview = true;
+  if (!map) return;
+  map.resize();
+  map.fitBounds(cityExtent, { padding: cityPadding(), duration: 0 });
+}
+
+function updateCityExtent() {
+  if (!map) return;
+  const area = new maplibregl.LngLatBounds();
+  for (const place of places) {
+    if (place.coords) area.extend(coordinatesOf(place));
+  }
+  for (const { geometry } of metro.features) {
+    if (geometry.type === "Point") {
+      area.extend(geometry.coordinates);
+    } else if (geometry.type === "LineString") {
+      for (const point of geometry.coordinates) area.extend(point);
+    }
+  }
+  if (!area.isEmpty()) cityExtent = area;
+  if (followingOverview && isCityOverview() && !selected && !picking && !proposedOrigin) frameCity();
+}
+
 function fitMap() {
+  if (isCityOverview()) return frameCity();
+  followingOverview = false;
   if (!mapReady) return;
   map.resize();
   const matching = origin ? visible.slice(0, 3) : visible;
@@ -190,6 +224,7 @@ function focusOrigin() {
 }
 
 function selectPlace(place, fromMap = false) {
+  followingOverview = false;
   setPicking(false);
   clearSelection();
   selected = place.id;
@@ -218,10 +253,11 @@ function selectPlace(place, fromMap = false) {
   const x = mapRect.left + screen.x, y = mapRect.top + screen.y;
   const covered = x >= detailRect.left - 18 && x <= detailRect.right + 18
     && y >= detailRect.top && y <= detailRect.bottom + 30;
-  if (covered || screen.x < 32 || screen.x > width - 32 || screen.y < 90 || screen.y > height - 46) {
+  const zoomToPlace = !origin && map.getZoom() < 12;
+  if (zoomToPlace || covered || screen.x < 32 || screen.x > width - 32 || screen.y < 90 || screen.y > height - 46) {
     const openHeight = Math.max(0, Math.min(height, detailRect.top - mapRect.top));
     const offset = phone.matches ? [0, (openHeight - height) / 2] : [0, covered ? -height * .19 : 0];
-    map.easeTo({ center: point, offset, duration: reduceMotion.matches ? 0 : 250 });
+    map.easeTo({ center: point, offset, zoom: zoomToPlace ? 14.1 : map.getZoom(), duration: reduceMotion.matches ? 0 : 250 });
   }
 }
 
@@ -336,12 +372,12 @@ function render(followMatches = false) {
     visible = (mode === "mapped" ? mapped : pending).map((place) => ({ place }));
   }
 
-  el("directory-title").textContent = origin ? "附近餐厅" : "上海探店";
+  el("directory-title").textContent = origin ? "附近餐厅" : "全市餐厅";
   el("tab-located").textContent = mapped.length;
   el("tab-pending").textContent = pending.length;
   el("summary").textContent = origin ? rangeSummary() : `${visible.length} 条探店记录`;
   if (mobileRestaurantCount) mobileRestaurantCount.textContent = visible.length;
-  mobileRestaurantLabel.textContent = origin ? "附近餐厅" : "餐厅列表";
+  mobileRestaurantLabel.textContent = origin ? "附近餐厅" : "全市餐厅";
   if (locateButton) locateButton.hidden = !origin || !mapReady;
   el("back-city").hidden = !origin;
   el("directory-switch").hidden = Boolean(origin);
@@ -357,7 +393,10 @@ function render(followMatches = false) {
   el("reset").hidden = !(dishQuery || district.value || price.value);
   for (const button of tabs) button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
   clearSelection();
-  const content = visible.map((entry) => makeCard(entry));
+  const entries = isCityOverview() && firstTicket
+    ? visible.slice().sort((a, b) => Number(b.place.id === firstTicket) - Number(a.place.id === firstTicket))
+    : visible;
+  const content = entries.map((entry) => makeCard(entry));
   cards.replaceChildren(...(content.length ? content : [emptyResults()]));
   renderSheet();
   stationBrowser?.sync(origin, origin ? rangeSummary() : "");
@@ -368,27 +407,25 @@ function render(followMatches = false) {
   el("map-message").textContent = text;
   el("map-message").hidden = !text;
   fitButton.disabled = !map || !(origin || visible.some(({ place }) => place.coords));
-  fitButton.textContent = origin ? "查看最近餐厅" : "查看全市";
+  fitButton.textContent = origin ? "查看最近餐厅" : isCityOverview() ? "全市总览" : "查看筛选结果";
   layerData();
 }
 
-function setOrigin(item, fromRail = false, initial = false) {
+function setOrigin(item, fromRail = false) {
+  followingOverview = false;
   origin = item;
   radius.value = "1";
-  if (!initial) originSearch.setValue(fromRail || item.type === "地图选点" ? "" : item.name);
+  originSearch.setValue(fromRail || item.type === "地图选点" ? "" : item.name);
   setPicking(false);
   render();
-  if (!initial) {
-    document.dispatchEvent(new CustomEvent("map-origin-selected", { detail: { mapAvailable: Boolean(map), fromRail } }));
-  } else if (!map && document.activeElement !== el("origin-search")) {
-    document.dispatchEvent(new Event("map-directory-requested"));
-  }
+  document.dispatchEvent(new CustomEvent("map-origin-selected", { detail: { mapAvailable: Boolean(map), fromRail } }));
   fitMap();
 }
 
 function setPicking(pick) {
   if (pick && selected) closeDetail();
   picking = pick;
+  if (pick) followingOverview = false;
   el("map").classList.toggle("is-picking", pick);
   pickButton.setAttribute("aria-pressed", String(pick));
   pickButton.lastElementChild.textContent = pick ? "取消选点" : "地图选点";
@@ -464,6 +501,7 @@ async function openFoodsAt(point, tappedPlace) {
     else if (placesById.has(hit.properties.id)) restaurants.add(placesById.get(hit.properties.id));
   }
   if (!restaurants.size && !clusters.size) return false;
+  followingOverview = false;
   cancelPoint();
   const request = ++hitRequest;
   const source = map.getSource("restaurants");
@@ -509,11 +547,18 @@ function createMap() {
       container: "map",
       style: mapStyle(),
       attributionControl: { compact: true },
-      center: [121.448, 31.229],
-      zoom: 13.1,
-      minZoom: 8.5,
-      maxZoom: 18.6,
-      maxBounds: bounds,
+      bounds: cityExtent,
+      fitBoundsOptions: { padding: cityPadding() },
+      minZoom,
+      maxZoom,
+      // Limit the camera center to Shanghai while letting tall or wide screens frame the whole network.
+      transformConstrain: (position, zoom) => ({
+        center: new maplibregl.LngLat(
+          Math.max(bounds[0][0], Math.min(bounds[1][0], position.lng)),
+          Math.max(bounds[0][1], Math.min(bounds[1][1], position.lat))
+        ),
+        zoom: Math.max(minZoom, Math.min(maxZoom, zoom))
+      }),
       renderWorldCopies: false,
       pitchWithRotate: false,
       dragRotate: false,
@@ -531,7 +576,15 @@ function createMap() {
     metroButton.disabled = true;
     return;
   }
-  new ResizeObserver(() => map.resize()).observe(map.getContainer());
+  map.on("movestart", (event) => {
+    if (event.originalEvent) followingOverview = false;
+    hitRequest++;
+    cancelPoint();
+  });
+  new ResizeObserver(() => {
+    if (followingOverview && isCityOverview()) frameCity();
+    else map.resize();
+  }).observe(map.getContainer());
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   map.getCanvas().setAttribute("aria-label", "上海地图，用方向键平移");
@@ -557,11 +610,10 @@ function createMap() {
       if (locateButton) locateButton.hidden = false;
       fitMap();
     } else if (selected && placesById.get(selected)?.coords) {
-      map.jumpTo({ center: coordinatesOf(placesById.get(selected)) });
+      map.jumpTo({ center: coordinatesOf(placesById.get(selected)), zoom: 14.1 });
     } else if (dishQuery || district.value || price.value) {
       fitMap();
     }
-    map.on("movestart", () => { hitRequest++; cancelPoint(); });
     map.on("click", mapClick);
     map.on("mousemove", (event) => {
       if (picking) return;
@@ -591,6 +643,7 @@ const restaurantLocations = places.map((place) => ({
 
 originSearch.setCatalog(restaurantLocations);
 createMap();
+if (!map && phone.matches) document.dispatchEvent(new Event("map-directory-requested"));
 
 fetch("metro.geojson").then((response) => {
   if (!response.ok) throw new Error("Metro data missing");
@@ -604,17 +657,15 @@ fetch("metro.geojson").then((response) => {
     aliases: properties.aliases, context: properties.lines
   }));
   originSearch.setCatalog([...stations, ...restaurantLocations]);
-  stationBrowser = createStationBrowser(metro, stations, (station, initial) => setOrigin(station, true, initial), clearOrigin, distanceMeters, chooseHomeStation);
+  stationBrowser = createStationBrowser(metro, stations, (station) => setOrigin(station, true), clearOrigin, distanceMeters);
   document.querySelector('[data-mobile-target="rail"]').disabled = !stationBrowser;
-  if (startWhenReady && !origin && !selected && !picking && !proposedOrigin && !dishQuery && !district.value && !price.value && mode === "mapped") {
-    stationBrowser?.openHome(true);
-  } else {
-    stationBrowser?.sync(origin, origin ? rangeSummary() : "");
-  }
+  stationBrowser?.sync(origin, origin ? rangeSummary() : "");
+  updateCityExtent();
 }).catch(() => {
   metroButton.disabled = true;
   mapWarning = "当前无法读取地铁数据。可以搜索地名或在地图上选点。";
-  render();
+  el("map-message").textContent = mapWarning;
+  el("map-message").hidden = false;
 });
 
 for (const button of tabs) {
@@ -654,8 +705,8 @@ el("reset").addEventListener("click", () => {
   filterRestaurants();
 });
 function clearOrigin() {
-  startWhenReady = false;
   origin = null;
+  stationBrowser?.reset();
   setPicking(false);
   originSearch.setValue(dishQuery);
   radius.value = "";
@@ -670,8 +721,8 @@ function requestMapView() {
 fitButton.addEventListener("click", () => { requestMapView(); fitMap(); });
 el("back-city").addEventListener("click", () => { requestMapView(); clearOrigin(); });
 el("rail-city").addEventListener("click", requestMapView);
-el("map-zoom-in").addEventListener("click", () => { requestMapView(); map?.zoomIn(); });
-el("map-zoom-out").addEventListener("click", () => { requestMapView(); map?.zoomOut(); });
+el("map-zoom-in").addEventListener("click", () => { requestMapView(); followingOverview = false; map?.zoomIn(); });
+el("map-zoom-out").addEventListener("click", () => { requestMapView(); followingOverview = false; map?.zoomOut(); });
 locateButton?.addEventListener("click", () => {
   requestMapView();
   closeDetail();
@@ -708,14 +759,10 @@ el("reset-map").addEventListener("click", () => {
   mode = "mapped";
   setMetroVisible(true);
   if (mapReady) map.stop().jumpTo({ bearing: 0, pitch: 0 });
-  if (stationBrowser) stationBrowser.openHome();
-  else {
-    clearOrigin();
-    startWhenReady = true;
-  }
+  clearOrigin();
   if (!map && phone.matches) document.dispatchEvent(new Event("map-directory-requested"));
   clearTimeout(statusTimer);
-  el("reset-status").textContent = origin ? "已回到初始站 · " + origin.name : "已回到全市地图";
+  el("reset-status").textContent = "已回到全市总览";
   statusTimer = setTimeout(() => { el("reset-status").textContent = ""; }, 2600);
 });
 document.addEventListener("keydown", (event) => {
