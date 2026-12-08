@@ -1,5 +1,54 @@
 window.KYLE_PLACES = [
   {
+    id: "xiding-changning",
+    name: "喜鼎（长宁来福士老洋房店）",
+    cuisine: "大连海鲜、海胆水饺",
+    district: "长宁区",
+    address: "长宁路1191号长宁来福士东区思孙堂（2号古建）",
+    coords: [31.218234, 121.410069],
+    mapUrl: "https://www.amap.com/place/B0J0PL46QR",
+    video: "BV1K1kmzKEnp",
+    title: "【老外吃懵了】被上海米其林推荐海鲜震惊！海胆饺子/活鲍鱼/海参拌饭到底有多绝？",
+    date: "2026-12-07",
+    time: 16,
+    where: "金梧桐奖牌下方写着「喜鼎·上海长宁来福士老洋房店」。",
+    dishes: "海胆饺子、椴树蜜腌虾、蟹肉炒蛋、活鲍鱼薄片、海参拌饭",
+    prices: [],
+    sources: [
+      {label: "00:26 · 海胆饺子", url: "https://www.bilibili.com/video/BV1K1kmzKEnp/?t=26"},
+      {label: "02:18 · 大连活鲍鱼", url: "https://www.bilibili.com/video/BV1K1kmzKEnp/?t=138"},
+      {label: "02:54 · 海参配米饭", url: "https://www.bilibili.com/video/BV1K1kmzKEnp/?t=174"},
+      {label: "上海长宁 · 思孙堂内的喜鼎", url: "https://m.thepaper.cn/newsDetail_forward_26477920"},
+      {label: "长宁来福士探店 · 东区2号古建", url: "https://post.smzdm.com/p/a949q06o/"},
+      {label: "高德地图 · 长宁路门牌与门店点位", url: "https://www.amap.com/place/B0J0PL46QR"}
+    ]
+  },
+  {
+    id: "robuchon-ifc",
+    name: "罗布颂烘焙 Robuchon（国金中心店）",
+    cuisine: "法式烘焙",
+    district: "浦东新区",
+    address: "世纪大道8号上海国金中心商场 LG1-16-2",
+    coords: [31.238823, 121.498336],
+    mapUrl: "https://www.amap.com/place/B0LBO660T8",
+    video: "BV1wxkYzXEYD",
+    title: "上海唯一的米其林级法式烘焙店， 32星厨神的甜品什么水平？",
+    date: "2026-12-05",
+    time: 198,
+    where: "片尾拍到 LA BOULANGERIE ROBUCHON 的弧形店招，柜台旁的圆窗和国金店开业实拍一致。",
+    dishes: "抹茶杏仁国王饼、巧克力面包、可露丽、柠檬布里欧修、巧克力榛子酥、香蕉肉桂卷、柠檬派",
+    note: "抹茶杏仁国王饼是片中的限时款。「32星」是 Kyle 介绍主厨 Joël Robuchon 时提到的数字。",
+    prices: [],
+    sources: [
+      {label: "Kyle 的置顶评论 · 确认烘焙店名", url: "https://www.bilibili.com/video/BV1wxkYzXEYD/?comment_on=1&comment_root_id=322299661809"},
+      {label: "00:36 · 国王饼的抹茶杏仁馅", url: "https://www.bilibili.com/video/BV1wxkYzXEYD/?t=36"},
+      {label: "01:14 · 可露丽", url: "https://www.bilibili.com/video/BV1wxkYzXEYD/?t=74"},
+      {label: "罗布颂开业公告 · 国金 IFC 旗舰店铺号", url: "http://www.theboom.com.cn/article/106287.html"},
+      {label: "魔都吃货小分队 · 国金店门面与柜台实拍", url: "https://www.sina.cn/news/detail/5117319204833170.html"},
+      {label: "高德地图 · 国金中心烘焙门店点位", url: "https://www.amap.com/place/B0LBO660T8"}
+    ]
+  },
+  {
     id: "bizy-boy",
     name: "Bizy Boy（愚园路店）",
     cuisine: "牛肉三明治",
