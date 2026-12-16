@@ -1,5 +1,31 @@
 window.KYLE_PLACES = [
   {
+    id: "juju-yuyuan",
+    name: "JUJU 炭火烤肉·干杯小酒馆（愚园路店）",
+    cuisine: "洛杉矶风韩餐",
+    district: "长宁区",
+    address: "愚园路1107号创邑SPACE 1号楼1楼106室",
+    coords: [31.220196, 121.423751],
+    mapUrl: "https://www.amap.com/place/B0M2GMTELO",
+    video: "BV177CJzyE6B",
+    title: "美国人在上海吃洛杉矶风韩餐：牛肋排/生拌牛肉/薯条",
+    date: "2026-12-10",
+    time: 16,
+    where: "店内老虎壁画旁亮着红色 JUJU 招牌。",
+    dishes: "乌拉圭牛肋排、韩式生拌牛肉、韩式肉汁芝士薯条、韩式土豆煎饼、芝士年糕辣鸡、盐曲腌五花肉、吉事果",
+    note: "Kyle 在 00:47–00:49 提到本期其余菜品每份低于 100 元，具体单价待核对。",
+    prices: [{dish: "乌拉圭牛肋排", value: "300", unit: "份", source: "video", time: 44}],
+    sources: [
+      {label: "Kyle 回复 · 确认店名 JUJU", url: "https://www.bilibili.com/video/BV177CJzyE6B/?comment_on=1&comment_root_id=326656456816&comment_secondary_id=322817043601"},
+      {label: "00:47 · 本期其余菜品的价格说明", url: "https://www.bilibili.com/video/BV177CJzyE6B/?t=47"},
+      {label: "01:18 · 韩式生拌牛肉", url: "https://www.bilibili.com/video/BV177CJzyE6B/?t=78"},
+      {label: "01:35 · 韩式肉汁芝士薯条", url: "https://www.bilibili.com/video/BV177CJzyE6B/?t=95"},
+      {label: "长宁区人民政府 · 愚园路创邑 SPACE 门店", url: "https://www.shcn.gov.cn/col3991/20261201/1321429.html"},
+      {label: "愚园路探店报道 · JUJU 门面实拍", url: "https://www.163.com/dy/article/L8E14DHV05568W0A.html"},
+      {label: "高德地图 · 门牌与门店点位", url: "https://www.amap.com/place/B0M2GMTELO"}
+    ]
+  },
+  {
     id: "xiding-changning",
     name: "喜鼎（长宁来福士老洋房店）",
     cuisine: "大连海鲜、海胆水饺",
