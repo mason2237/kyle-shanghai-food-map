@@ -1,10 +1,10 @@
 import "./places.js";
-import { node, link, videoUrl, timecode, navigation, isCreatorPrice, dishLine, distanceLabel, makeTicket } from "./food-ticket.js?v=4";
-import { createWishList } from "./wish-list.js?v=4";
+import { node, graphic, cuisineArt, link, videoUrl, timecode, navigation, isCreatorPrice, dishLine, distanceLabel, makeTicket } from "./food-ticket.js?v=5";
+import { createWishList } from "./wish-list.js?v=5";
 import { createStationBrowser } from "./station-browser.js?v=5";
-import { center, bounds, mapStyle, featureCollection, foodLayers, stationLayers, metroLayerIds } from "./map-style.js?v=5";
-import { locationSearch } from "./location-search.js?v=5";
-import { installMarkerImages } from "./marker-images.js?v=2";
+import { center, bounds, mapStyle, featureCollection, foodLayers, stationLayers, metroLayerIds } from "./map-style.js?v=6";
+import { locationSearch } from "./location-search.js?v=6";
+import { installMarkerImages } from "./marker-images.js?v=3";
 
 const places = window.KYLE_PLACES;
 const placesById = new Map(places.map((place) => [place.id, place]));
@@ -93,7 +93,8 @@ function makeCard({ place, distance, rank }) {
   const card = node("article", "card directory-ticket");
   card.dataset.place = place.id;
   const meta = node("div", "card-meta");
-  meta.append(node("span", "kind", [place.district, place.cuisine].filter(Boolean).join(" · ")));
+  if (place.district) meta.append(node("span", "area", place.district));
+  if (place.cuisine) meta.append(node("span", "kind", place.cuisine));
   const stamp = node("span", "wish-stamp mini-stamp", "想吃");
   stamp.dataset.wishStamp = place.id;
   stamp.hidden = !wishes.has(place.id);
@@ -106,16 +107,29 @@ function makeCard({ place, distance, rank }) {
   heading.append(nameButton);
   const title = node("div", "card-title");
   title.append(heading);
-  if (Number.isFinite(distance)) title.append(node("span", "distance", "直线 " + distanceLabel(distance)));
-  card.append(meta, title, dishLine(place));
+  if (Number.isFinite(distance)) meta.append(node("span", "distance", "直线 " + distanceLabel(distance)));
+  const info = node("div", "card-info");
+  info.append(meta, title, dishLine(place));
+  card.append(cuisineArt(place.cuisine), info, graphic("i-chevron", "icon card-chevron"));
   const address = [place.status, place.approximate ? "大致位置" : !place.coords ? "点位待核对" : "", place.address].filter(Boolean).join(" · ");
-  if (address) card.append(node("p", "address", address));
+  if (address) {
+    const location = node("p", "address", address);
+    location.prepend(graphic("i-pin"));
+    card.append(location);
+  }
   const actions = node("div", "links");
   const open = node("button", "open-ticket", "看饭票");
   open.type = "button";
   open.addEventListener("click", () => selectPlace(place));
-  actions.append(open, link(Number.isFinite(place.time) ? "原片 " + timecode(place.time) : "查看原片", videoUrl(place, place.time)));
-  if (place.address && place.status !== "旧址") actions.append(link("高德地图", navigation(place)));
+  open.prepend(graphic("i-ticket"));
+  const video = link(Number.isFinite(place.time) ? "原片 " + timecode(place.time) : "查看原片", videoUrl(place, place.time));
+  video.prepend(graphic("i-video"));
+  actions.append(open, video);
+  if (place.address && place.status !== "旧址") {
+    const route = link("高德地图", navigation(place));
+    route.prepend(graphic("i-nav"));
+    actions.append(route);
+  }
   card.append(actions);
   return card;
 }
@@ -178,7 +192,7 @@ function isCityOverview() {
 
 function cityPadding() {
   const { clientWidth, clientHeight } = el("map");
-  const side = Math.min(32, Math.round(clientWidth * .065));
+  const side = Math.min(32, Math.round(clientWidth * .04));
   return { left: side, right: side, top: Math.min(phone.matches ? 30 : 74, clientHeight * .18), bottom: Math.min(55, clientHeight * .18) };
 }
 
@@ -240,6 +254,7 @@ function selectPlace(place, fromMap = false) {
   setPicking(false);
   clearSelection();
   selected = place.id;
+  el("city-caption").hidden = true;
   const entry = visible.find((item) => item.place.id === selected);
   const distance = origin && place.coords ? distanceMeters(origin.coordinates, coordinatesOf(place)) : undefined;
   el("selected-card").replaceChildren(makeTicket(entry || { place, distance }, origin?.name, wishes));
@@ -268,7 +283,14 @@ function selectPlace(place, fromMap = false) {
   const zoomToPlace = !origin && map.getZoom() < 12;
   if (zoomToPlace || covered || screen.x < 32 || screen.x > width - 32 || screen.y < 90 || screen.y > height - 46) {
     const openHeight = Math.max(0, Math.min(height, detailRect.top - mapRect.top));
-    const offset = phone.matches ? [0, (openHeight - height) / 2] : [0, covered ? -height * .19 : 0];
+    const openWidth = Math.max(0, mapRect.right - detailRect.right);
+    // Center in the larger unobstructed region beside or above the ticket.
+    const offset = [0, 0];
+    if (openWidth > 160 && (openHeight < 140 || width / 2 < width - openWidth + 36)) {
+      offset[0] = (width - openWidth) / 2;
+    } else if (phone.matches || (width / 2 < width - openWidth + 36 && height / 2 > openHeight - 30)) {
+      offset[1] = (openHeight - height) / 2 + (phone.matches ? 12 : 40);
+    }
     map.easeTo({ center: point, offset, zoom: zoomToPlace ? 14.1 : map.getZoom(), duration: reduceMotion.matches ? 0 : 250 });
   }
 }
@@ -326,7 +348,9 @@ function addPlaceMarker(place, rank) {
   button.setAttribute("aria-label", label);
   button.setAttribute("aria-pressed", String(selected === place.id));
   button.title = label;
-  button.append(node("span", "marker-face", rank || "●"));
+  const face = node("span", "marker-face", rank);
+  if (!rank) face.append(graphic("i-bowl", "marker-bowl"));
+  button.append(face);
   button.addEventListener("click", (event) => {
     if (picking) return;
     event.stopPropagation();
@@ -394,6 +418,7 @@ function renderDirectory(refreshCards = false) {
     title = "待核对餐厅";
     summary = `全市 ${entries.length} 条点位待核对的记录`;
   }
+  el("city-caption").hidden = !followingOverview || !isCityOverview() || Boolean(selected) || picking;
   const sameScope = el("directory-title").textContent === title;
   el("directory-title").textContent = title;
   if (el("summary").textContent !== summary) el("summary").textContent = summary;
@@ -470,7 +495,7 @@ function render(followMatches = false) {
   el("map-message").textContent = text;
   el("map-message").hidden = !text;
   fitButton.disabled = !map || !(origin || visible.some(({ place }) => place.coords));
-  fitButton.textContent = origin ? "查看最近餐厅" : isCityOverview() ? "全市总览" : "查看筛选结果";
+  fitButton.lastElementChild.textContent = origin ? "查看最近餐厅" : isCityOverview() ? "全市总览" : "查看筛选结果";
   layerData();
 }
 
@@ -488,6 +513,7 @@ function setOrigin(item, fromRail = false) {
 function setPicking(pick) {
   if (pick && selected) closeDetail();
   picking = pick;
+  if (picking) el("city-caption").hidden = true;
   if (pick) followingOverview = false;
   el("map").classList.toggle("is-picking", pick);
   pickButton.setAttribute("aria-pressed", String(pick));
@@ -606,9 +632,12 @@ async function mapClick(event) {
 
 function createMap() {
   try {
+    const viewport = el("map");
+    // Very small city overviews otherwise merge nearly all districts into one pin.
+    const compactMap = viewport.clientWidth < 380 || viewport.clientHeight < 380;
     map = new maplibregl.Map({
       container: "map",
-      style: mapStyle(),
+      style: mapStyle(compactMap ? 24 : 32),
       attributionControl: { compact: true },
       bounds: cityExtent,
       fitBoundsOptions: { padding: cityPadding() },
@@ -641,6 +670,7 @@ function createMap() {
   }
   map.on("movestart", (event) => {
     if (event.originalEvent) followingOverview = false;
+    if (!followingOverview) el("city-caption").hidden = true;
     hitRequest++;
     cancelPoint();
   });
@@ -822,6 +852,13 @@ document.addEventListener("mobile-view-changed", ({ detail: view }) => {
 });
 phone.addEventListener("change", () => setPicking(false));
 
+function dismissResetStatus() {
+  clearTimeout(statusTimer);
+  el("reset-status").textContent = "";
+  document.removeEventListener("pointerdown", dismissResetStatus);
+  document.removeEventListener("keydown", dismissResetStatus);
+  document.removeEventListener("input", dismissResetStatus);
+}
 el("reset-map").addEventListener("click", () => {
   requestMapView();
   if (el("wish-dialog").open) el("wish-dialog").close();
@@ -835,7 +872,10 @@ el("reset-map").addEventListener("click", () => {
   if (!map && phone.matches) document.dispatchEvent(new Event("map-directory-requested"));
   clearTimeout(statusTimer);
   el("reset-status").textContent = "已回到全市总览";
-  statusTimer = setTimeout(() => { el("reset-status").textContent = ""; }, 2600);
+  statusTimer = setTimeout(dismissResetStatus, 1800);
+  document.addEventListener("pointerdown", dismissResetStatus);
+  document.addEventListener("keydown", dismissResetStatus);
+  document.addEventListener("input", dismissResetStatus);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || el("wish-dialog").open || document.activeElement === el("origin-search")) return;
