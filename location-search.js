@@ -85,6 +85,7 @@ export function locationSearch(onSelect, countDishMatches) {
       option.id = `origin-option-${index}`;
       option.className = "origin-result";
       option.dataset.index = index;
+      option.dataset.type = item.type;
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", "false");
       const label = document.createElement("span");
@@ -148,6 +149,14 @@ export function locationSearch(onSelect, countDishMatches) {
     showOptions(localMatches(input.value));
   }
 
+  input.setAttribute("aria-keyshortcuts", "/");
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.isComposing
+        || event.target.isContentEditable || event.target.closest?.("input, select, textarea, dialog")) return;
+    event.preventDefault();
+    input.focus();
+    input.select();
+  });
   input.addEventListener("input", (event) => {
     if (!event.isComposing) showLocal();
   });

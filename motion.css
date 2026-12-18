@@ -1,0 +1,151 @@
+/* One-shot animation only. The map and its controls sit still while reading. */
+@keyframes surface-in {
+  from { opacity: .4; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes menu-in {
+  from { opacity: .35; transform: translateY(-5px) scale(.985); }
+}
+@keyframes panel-in {
+  from { opacity: .6; transform: translateY(36px); }
+}
+@keyframes ink-in {
+  from { transform: scale(1.66) rotate(-18deg); opacity: 0; }
+  52% { transform: scale(.88) rotate(-7deg); opacity: 1; }
+  77% { transform: scale(1.08) rotate(-9deg); }
+  to { transform: scale(1) rotate(-8deg); }
+}
+@keyframes ink-rays {
+  0%, 30% { opacity: 0; transform: scale(.6); }
+  46% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.24); }
+}
+@keyframes pin-drop {
+  from { transform: translateY(-17px) scale(.78); opacity: .2; }
+  56% { transform: scale(1.09,.92); opacity: 1; }
+  77% { transform: translateY(-3px) scale(.98,1.04); }
+  to { transform: none; }
+}
+@keyframes pinpoint {
+  from { opacity: .9; transform: scale(.54); }
+  to { opacity: 0; transform: scale(1.66); }
+}
+@keyframes preview-in {
+  from { opacity: 0; transform: translate(-50%,5px) scale(.88); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes steam {
+  0%, 100% { opacity: 1; transform: none; }
+  45% { opacity: 0; transform: translate(1px,-4px); }
+  46% { opacity: 0; transform: translate(-1px,3px); }
+}
+@keyframes dawn {
+  from { transform: translateY(12px); opacity: .1; }
+}
+@keyframes crossing {
+  0% { transform: translate(-86px,0); }
+  32% { transform: translate(-51px,-1.6px); }
+  63% { transform: translate(-16px,1px); }
+  84% { transform: translate(-3px,-.8px); }
+  100% { transform: none; }
+}
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes sound-on {
+  from { opacity: 0; transform: scaleX(.5); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes underline {
+  from { transform: scaleX(0); }
+}
+@keyframes badge-pop {
+  from { transform: scale(.88); }
+  60% { transform: scale(1.1); }
+}
+@keyframes veil-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --glide: cubic-bezier(.22,.8,.25,1); }
+  .bowl-steam { animation: steam 1.05s .24s ease-in-out 2; }
+  .rising-sun { animation: dawn .95s var(--glide) backwards; }
+  .ferry { animation: crossing 2.35s .1s ease-in-out backwards; }
+  .brand-symbol { transition: transform .3s var(--glide); }
+  #origin-form, .sound-toggle, .origin-result, .ticket-flip .icon, .card-chevron {
+    transition: box-shadow .18s, border-color .18s, color .18s, background-color .18s, transform .24s var(--glide);
+  }
+  .search-shortcut { transition: opacity .14s; }
+  .search-icon { transition: color .2s, transform .27s var(--glide); }
+  #origin-form:focus-within .search-icon { color: var(--accent); transform: translateY(-50%) rotate(-12deg) scale(1.1); }
+  .origin-results:not([hidden]), .search-message:not([hidden]), .pick-hint:not([hidden]) {
+    animation: menu-in .17s var(--glide); transform-origin: top;
+  }
+  .origin-result::after { transition: translate .18s var(--glide); }
+  .origin-result[aria-selected="true"]::after, .origin-result:hover::after { translate: 3px 0; }
+  #origin-submit:disabled::before {
+    content: ""; display: inline-block; vertical-align: -1px; margin-right: 6px; width: 10px; height: 10px;
+    border: 1.8px solid #ffffff75; border-top-color: #fff; border-radius: 50%; animation: spin .72s linear infinite;
+  }
+  .speaker-wave { animation: sound-on .28s var(--glide); transform-origin: 14px 12px; }
+  .switch button { position: relative; border-bottom-color: transparent; }
+  .switch button[aria-pressed="true"]::after {
+    content: ""; position: absolute; inset: auto 0 -3px; height: 3px; border-radius: 4px;
+    background: var(--food); animation: underline .22s var(--glide);
+  }
+  .switch button[aria-pressed="true"] span, .mobile-switch button[aria-expanded="true"] .icon {
+    animation: badge-pop .26s ease-out;
+  }
+  .origin-panel:not([hidden]), .map-food-options, .origin-confirm:not([hidden]), #wish-dialog[open],
+  .map-message:not([hidden]) { animation: surface-in .23s var(--glide); }
+  .map-toolbar, .map-key { animation: surface-in .35s var(--glide); }
+  #wish-dialog::backdrop, #drawer-dismiss, .reset-status:not(:empty) { animation: veil-in .16s ease-out; }
+  .ticket-flip[aria-expanded="true"] .icon { transform: rotate(-180deg); }
+  .food-ticket .wish-stamp:not([hidden]) { animation: ink-in .32s ease-out; }
+  .food-ticket .wish-stamp::after {
+    content: ""; position: absolute; inset: -9px -11px; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 5% 22%,currentColor 1.2px,transparent 1.7px),
+                radial-gradient(circle at 3% 64%,currentColor 1px,transparent 1.6px),
+                radial-gradient(circle at 96% 23%,currentColor 1.3px,transparent 2px),
+                radial-gradient(circle at 92% 80%,currentColor 1.2px,transparent 1.7px),
+                radial-gradient(circle at 26% 95%,currentColor 1px,transparent 1.6px);
+    animation: ink-rays .46s ease-out;
+  }
+  /* MapLibre positions outer markers with transform. Animate their children only. */
+  .map-origin-label { animation: surface-in .3s .07s var(--glide) backwards; }
+  .map-origin-marker::after, .numbered-marker.selected::after {
+    content: ""; position: absolute; pointer-events: none; width: 40px; height: 40px;
+    border: 2px solid var(--pin, var(--food)); border-radius: 50%; bottom: -21px;
+    opacity: 0; animation: pinpoint .63s .13s ease-out;
+  }
+  .numbered-marker.selected::after { bottom: auto; top: -4px; }
+  .marker-face { transform-origin: 50% 120%; animation: pin-drop .35s calc(.075s * var(--rank, 1)) var(--glide) backwards; }
+  .numbered-marker.selected .marker-face { animation-delay: .035s; }
+  .card-preview span { animation: preview-in .2s var(--glide); }
+  .distance-guide::before { animation: underline .38s .04s var(--glide) backwards; }
+  .pending-origin-pin::after {
+    content: ""; position: absolute; inset: -6px; border: 1.5px solid var(--stamp); border-radius: 50%;
+    animation: pinpoint .45s ease-out both;
+  }
+  .rail-panel[data-active="true"] .rail-board { animation: menu-in .22s var(--glide); }
+  .map-button:active, .sound-toggle:active, .directory-ticket:active .cuisine-art { transform: scale(.965); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .brand:hover .brand-symbol { transform: rotate(-7deg) scale(1.07); }
+  .directory-ticket:has(.place-name:hover) .cuisine-art, .wish-place:hover .cuisine-art { transform: rotate(-5deg) scale(1.04); }
+  .open-ticket .icon, .links a .icon, .map-button .icon, .drawer-close { transition: transform .2s var(--glide); }
+  .open-ticket:hover .icon { transform: rotate(-11deg); }
+  .links a:hover .icon { transform: translateY(-2px); }
+  .map-button:hover .icon { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width:760px),
+       (prefers-reduced-motion: no-preference) and (max-width:1000px) and (max-height:540px) and (pointer:coarse) {
+  [data-mobile-view="directory"] .directory { animation: surface-in .2s var(--glide); }
+  .nearby-sheet, .rail-panel, .map-tools { animation: panel-in .24s var(--glide); }
+  .nearby-row { animation: surface-in .21s var(--glide) backwards; }
+  .nearby-row:nth-child(2) { animation-delay: .04s; }
+  .nearby-row:nth-child(3) { animation-delay: .08s; }
+  .directory-ticket:active .card-chevron { transform: translateX(3px); }
+}

@@ -1,4 +1,6 @@
-import { node } from "./food-ticket.js?v=5";
+import { node, cuisineArt } from "./food-ticket.js?v=6";
+import { animateElement } from "./motion.js?v=1";
+import { playCue } from "./sounds.js?v=1";
 
 export function createWishList(places, onSelect) {
   const prefix = "kyle-shanghai-food-map:wish:";
@@ -23,7 +25,9 @@ export function createWishList(places, onSelect) {
       const row = node("li", "wish-row");
       const open = node("button", "wish-place");
       open.type = "button";
-      open.append(node("strong", "", place.name), node("small", "", [place.district, place.cuisine].filter(Boolean).join(" · ")));
+      const description = node("span");
+      description.append(node("strong", "", place.name), node("small", "", [place.district, place.cuisine].filter(Boolean).join(" · ")));
+      open.append(cuisineArt(place), description);
       open.addEventListener("click", () => {
         dialog.close();
         onSelect(place);
@@ -68,6 +72,10 @@ export function createWishList(places, onSelect) {
       storage = null;
     }
     sync();
+    playCue(active ? "stamp" : "tick");
+    animateElement(opener.querySelector(".icon"), [
+      { transform: "scale(1)" }, { transform: "scale(1.35) rotate(-10deg)" }, { transform: "none" }
+    ], { duration: 310 });
   }
 
   window.addEventListener("storage", (event) => {

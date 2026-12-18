@@ -8,11 +8,12 @@
   <title>Kyle 的上海饭图</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2223%22%20fill%3D%22%23e44425%22/%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M10%2023h28m-19%2014h10%22%20stroke-width%3D%222.6%22/%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M23%2020%2034%209m-6%2011%2011-7%22%20stroke-width%3D%222.4%22/%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M15%2019c2-2-2-3%200-6m5%205c2-2-2-3%200-6%22%20stroke-width%3D%221.9%22/%3E%0A%20%20%20%20%20%20%3C/g%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M11%2025h26a13.4%2013.4%200%200%201-26%200Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=5">
-  <link rel="stylesheet" href="food-tickets.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="food-tickets.css?v=6">
+  <link rel="stylesheet" href="motion.css?v=1">
   <script defer src="maplibre/maplibre-gl.js"></script>
   <script type="module" src="mobile-view.js?v=6"></script>
-  <script type="module" src="map.js?v=7"></script>
+  <script type="module" src="map.js?v=8"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
@@ -21,7 +22,7 @@
       <g fill="none" stroke="#fff" stroke-linecap="round">
         <path d="M10 23h28m-19 14h10" stroke-width="2.6"/>
         <path d="M23 20 34 9m-6 11 11-7" stroke-width="2.4"/>
-        <path d="M15 19c2-2-2-3 0-6m5 5c2-2-2-3 0-6" stroke-width="1.9"/>
+        <path class="bowl-steam" d="M15 19c2-2-2-3 0-6m5 5c2-2-2-3 0-6" stroke-width="1.9"/>
       </g>
       <path d="M11 25h26a13.4 13.4 0 0 1-26 0Z" fill="#fff"/>
     </symbol>
@@ -41,8 +42,16 @@
     <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke-width="1.3"/></symbol>
     <symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.4 3.1L13.5 21Z"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-ferry" viewBox="0 0 34 15">
+      <g stroke="#285c55" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M9 10V5h6V2h6v3h4l3 5" fill="#fffdf1"/>
+        <path d="M12 7h2m3 0h2m3 0h2M17 2V.5"/>
+        <path d="m4 9 27-.5-5 5H10Z" fill="#fd8052"/>
+        <path d="M2 13h4m-5-3h3"/>
+      </g>
+    </symbol>
     <symbol id="i-skyline" viewBox="0 0 180 64">
-      <circle fill="#ffb17a" cx="118" cy="31" r="22"/>
+      <circle class="rising-sun" fill="#ffb17a" cx="118" cy="31" r="22"/>
       <g fill="none" stroke="#eca481" stroke-width="1.25" stroke-linecap="round">
         <path d="M31 22h25m-18-4h12m99 9h24m-19 4h8M8 40h10M143 12l3-2 3 2 3-3"/>
       </g>
@@ -50,7 +59,7 @@
         <path d="M12 54h6v-7h6V36h3v-4h3v4h3v18h4V41h10v13h4V32h10v22m1 0h23V43h6V30l7-5v29h5V20l4-5 3-6v45h6l3-35h11l3 35h4V39h6v15h6V34h7v20h4v-9h6v9h8"/>
         <path d="M64 54 74 33l9 21M74 37V4m-2 15v32m4-32v32m-8 3h10m-24-18v13m-13-4v6m51-17v14m30-25h5v5l-6 3Z"/>
         <path d="M84 54V26c0-8 8-13 9-21l4 2v18l-6 5v13h-6" fill="#dcece3"/>
-        <path d="M86 31c1-6 9-13 10-19M12 54h162M35 58h87m14 0h16m-82 4h31" stroke-width="1.15"/>
+        <path d="M86 31c1-6 9-13 10-19M12 54h162M35 58h62m39 0h16m-82 4h31" stroke-width="1.15"/>
         <circle cx="74" cy="34" r="6" fill="#ec6743"/><circle cx="74" cy="18" r="3.5" fill="#ec6743"/>
       </g>
     </symbol>
@@ -89,12 +98,67 @@
       <path d="M12 39h38m-28 15h18" stroke="#fff6e4"/><path d="M22 54h18"/>
     </symbol>
     <symbol id="art-sandwich" viewBox="0 0 64 64">
+      <path d="M8 39 36 21l21 12v9L31 55 8 47Z" fill="#efac60"/>
+      <path d="m8 36 50-8-2 10-25 12-22-8Z" fill="#f5d44a"/>
+      <path d="M8 32q-2 10 9 7 4 6 10 4l4 2 24-11q6-1 2-9Z" fill="#db7651"/>
+      <path d="M8 28Q2 36 13 35q4 7 11 3 7 8 13 0 7 2 10-4 15-1 10-11Z" fill="#87bf61"/>
+      <path d="M8 25 34 9l22 9v7L31 37 8 30Z" fill="#e49a44"/>
+      <path d="M8 25 34 9l22 9-25 13Z" fill="#ffe1a9"/>
+      <path d="m24 20 6 2m1-6 6 2" stroke="#b97732"/>
+    </symbol>
+    <symbol id="art-burger" viewBox="0 0 64 64">
       <path d="M11 42h42q1 11-7 11H18q-7-1-7-11Z" fill="#f7ac49"/>
       <rect x="9" y="34" width="46" height="11" rx="5.5" fill="#bb6036"/>
       <path d="M12 30h41v6H39l-8 6-7-6H12Z" fill="#ffdc58"/>
       <path d="M10 25q-5 6 0 8t9-1q5 6 11 0 6-4 10 0 6 4 9-1 9 5 6-6Z" fill="#82b656"/>
       <path d="M10 26Q11 10 32 10t22 16Z" fill="#ffb859"/>
       <path d="m19 19 2-1m7-2 1 1m7 4 2-1m5-3 1 1m-20 4h1" stroke="#fffde7" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="art-dumpling" viewBox="0 0 64 64">
+      <path d="M8 33v11c0 15 48 15 48 0V33" fill="#d9964c"/>
+      <ellipse cx="32" cy="33" rx="24" ry="11" fill="#ffcd82"/>
+      <path d="M13 35q-4-6 4-11l8-7q5-1 5 4 10 7 5 14-10 7-22 0Z" fill="#fffaf0"/>
+      <path d="m17 30 8-10 2 8m3-7 2 5" stroke="#b78552" stroke-width="1.5"/>
+      <path d="M30 37c-3-8 5-10 9-16 10-4 18 14 12 15-6 5-15 5-21 1Z" fill="#fff8e3"/>
+      <path d="m35 33 6-10 2 8m2-7 3 6" stroke="#b78552" stroke-width="1.5"/>
+      <path d="M12 45q17 10 40 0" stroke="#ffdd98" fill="none"/>
+      <path d="M24 13q-3-3 0-6m8 7q-3-4 0-9m8 10q-3-4 0-6" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="art-pot" viewBox="0 0 64 64">
+      <rect x="4" y="29" width="56" height="8" rx="4" fill="#e4b27d"/>
+      <path d="M10 28h44v10q0 13-12 13H22Q10 51 10 38Z" fill="#ed7750"/>
+      <ellipse cx="32" cy="29" rx="22" ry="10" fill="#f8c784"/>
+      <path d="M16 29Q6 17 23 15q10 9 5 14Z" fill="#97c66a"/>
+      <path d="m18 20 5 8m5-5 3-5 10 10-4 5Z" fill="#fff5dc"/>
+      <path d="M39 26c-4-8 8-14 12-3q2 3-4 4v5h-6l2-5Z" fill="#c5885a"/>
+      <path d="M27 9q-3-3 0-5m9 9q-4-3 0-8" stroke-width="1.8"/>
+      <path d="M18 42q5 5 13 4" stroke="#ffd4af"/>
+    </symbol>
+    <symbol id="art-sweet" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="50" rx="24" ry="5" fill="#d29fa7" stroke="none"/>
+      <path d="M11 28 39 14q13 1 14 13v19l-42 4Z" fill="#fabb85"/>
+      <path d="M11 38 53 34v6l-42 4Z" fill="#f78486"/>
+      <path d="M11 28 39 14q14-1 14 14l-10 1q-4 9-8 1l-24 2Z" fill="#fffdf1"/>
+      <path d="M31 19C24 11 36 6 41 14s-8 13-10 5Z" fill="#ed5b51"/>
+      <path d="M36 14q-1-9 7-10m-8 7q-8 0-8-6 7-1 8 6Z" fill="#79b678"/>
+      <path d="m15 13 2 3m-7 4 4 1"/>
+    </symbol>
+    <symbol id="art-hotdog" viewBox="0 0 64 64">
+      <g transform="rotate(-28 32 32)">
+        <rect x="8" y="16" width="48" height="30" rx="11" fill="#ffd082"/>
+        <path d="M11 29q-8-8 3-8l8 2q5-6 12 1 7-5 11 0 11-4 10 6Z" fill="#93bd63"/>
+        <rect x="4" y="26" width="56" height="14" rx="7" fill="#e36646"/>
+        <path d="M11 32q4-6 9 0t9 0 9 0 9 0 7 0" stroke="#ffdd47" stroke-width="3"/>
+        <rect x="9" y="36" width="46" height="12" rx="6" fill="#fcba62"/>
+      </g>
+    </symbol>
+    <symbol id="art-wrap" viewBox="0 0 64 64">
+      <path d="M8 43 40 19 55 38 24 54Z" fill="#ffe3a5"/>
+      <path d="M8 43q1-13 12-19l24-14q11 3 10 20L24 47Z" fill="#ce8342"/>
+      <path d="M12 37Q4 27 18 27q4-10 14-7 6-14 14-7 13-4 8 14Z" fill="#8dbb60"/>
+      <path d="M13 38q3-9 16-11 8-1 16-10 7-1 8 9Z" fill="#e27049"/>
+      <path d="M8 40q9-10 17-8l26-11q6-1 6 10l-2 7-31 16Q10 54 8 40Z" fill="#ffca64"/>
+      <path d="m34 40 3-2m5-5h2m-22 9 2 2" stroke="#b8702a"/>
     </symbol>
     <symbol id="art-rice" viewBox="0 0 64 64">
       <path d="M24 17q-4-3 0-7m8 5q-4-4 0-9m8 11q-4-3 0-7" fill="none" stroke-width="1.8"/>
@@ -121,6 +185,7 @@
         <label class="sr-only" for="origin-search">搜索地点、地铁站、餐厅或菜品</label>
         <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
         <input id="origin-search" type="search" placeholder="搜地点、地铁或美食" autocomplete="off" enterkeyhint="search" aria-controls="origin-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
         <button type="submit" class="primary" id="origin-submit">搜索</button>
       </form>
       <div id="origin-results" class="origin-results" role="listbox" aria-label="搜索结果" hidden></div>
@@ -129,6 +194,14 @@
     <div class="header-actions">
       <button type="button" id="reset-map" class="reset-map" aria-label="重置地图，回到全市总览" title="回到全市总览并清除筛选"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>重置</button>
       <div id="header-extras" class="header-extras">
+        <button type="button" id="sound-toggle" class="sound-toggle" aria-label="音效" aria-pressed="false" title="开启音效">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="speaker-mute" d="m16 10 5 5m0-5-5 5"/>
+            <path class="speaker-wave" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+          </svg>
+          <span class="sound-label">音效</span><span class="sound-state" aria-hidden="true">关</span>
+        </button>
         <button type="button" id="wish-open" class="wish-open" aria-haspopup="dialog" aria-controls="wish-dialog"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>想吃 <span id="wish-count">0</span></button>
         <a class="profile" href="https://space.bilibili.com/523810892" target="_blank" rel="noopener" aria-label="Kyle 的 B 站主页"><svg class="icon" aria-hidden="true"><use href="#i-bili"/></svg>Kyle 的 B 站</a>
       </div>
@@ -137,7 +210,14 @@
   <main class="explorer" data-mobile-view="map" aria-label="上海餐厅与地铁地图">
     <aside id="directory-panel" class="directory" aria-label="探店目录">
       <div class="directory-head">
-        <div class="directory-heading"><div><h1 id="directory-title" tabindex="-1">全市餐厅</h1><p id="summary" aria-live="polite"></p></div><svg class="skyline" aria-hidden="true"><use href="#i-skyline"/></svg><button type="button" class="drawer-close mobile-only" data-dismiss-view>回到地图</button></div>
+        <div class="directory-heading">
+          <div><h1 id="directory-title" tabindex="-1">全市餐厅</h1><p id="summary" aria-live="polite"></p></div>
+          <svg class="skyline" aria-hidden="true" viewBox="0 0 180 65">
+            <use href="#i-skyline" width="180" height="64"/>
+            <use class="ferry" href="#i-ferry" x="107" y="45" width="31" height="14"/>
+          </svg>
+          <button type="button" class="drawer-close mobile-only" data-dismiss-view>回到地图</button>
+        </div>
         <div id="origin-panel" class="origin-panel" hidden>
           <span class="origin-symbol" aria-hidden="true"></span>
           <div class="origin-description">
@@ -195,7 +275,10 @@
         <div id="map" aria-label="上海全市地铁和餐厅地图"></div>
         <div id="city-caption" aria-hidden="true" hidden>
           <div><strong>上海饭图</strong><small>点数字放大看餐厅</small></div>
-          <svg class="skyline"><use href="#i-skyline"/></svg>
+          <svg class="skyline" viewBox="0 0 180 65">
+            <use href="#i-skyline" width="180" height="64"/>
+            <use class="ferry" href="#i-ferry" x="107" y="45" width="31" height="14"/>
+          </svg>
         </div>
         <div id="pick-hint" class="pick-hint" hidden>
           <span>点地图选择出发点</span>

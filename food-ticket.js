@@ -1,3 +1,6 @@
+import { animateElement, turnTicket } from "./motion.js?v=1";
+import { playCue } from "./sounds.js?v=1";
+
 export function node(tag, className, text) {
   const item = document.createElement(tag);
   if (className) item.className = className;
@@ -16,13 +19,18 @@ export function graphic(id, className = "icon") {
   return svg;
 }
 
-export function cuisineArt(cuisine) {
-  const categories = [
-    [/海鲜|寿司/, "fish"], [/烧烤|烤肉|牛排|韩餐/, "grill"],
-    [/烘焙|糕点|甜|贝果|肉桂|炒冰/, "bread"], [/披萨|意大利/, "pizza"],
-    [/三明治|汉堡|餐吧|炸鸡|热狗/, "sandwich"], [/面|米线/, "noodles"]
-  ];
-  const kind = categories.find(([pattern]) => pattern.test(cuisine))?.[1] || "rice";
+const foodArt = [
+  [/热狗/, "hotdog"], [/海胆饺子|水饺|包子|锅贴/, "dumpling"],
+  [/烘焙|糕点|贝果|肉桂卷|面包/, "bread"], [/甜品|甜点|炒冰|松饼/, "sweet"],
+  [/塔可|卷饼|沙威玛|烤肉卷/, "wrap"], [/菌菇锅|火锅|麻辣烫/, "pot"],
+  [/披萨/, "pizza"], [/三明治/, "sandwich"], [/汉堡|炸鸡堡/, "burger"],
+  [/面|米线|牛肉粉/, "noodles"], [/海鲜|寿司|手卷/, "fish"],
+  [/烧烤|烤肉|炭烤|牛排|韩餐|手抓羊肉|烤羊肉/, "grill"]
+];
+
+export function cuisineArt(place) {
+  const keywords = [place.cuisine, place.dishes?.split("、")[0]];
+  const kind = keywords.map((value) => foodArt.find(([match]) => match.test(value))?.[1]).find(Boolean) || "rice";
   return graphic("art-" + kind, "cuisine-art art-" + kind);
 }
 
@@ -124,7 +132,13 @@ function makeFilm(place) {
     const button = node("button", "", timecode(moment.time) + "　" + kind);
     button.type = "button";
     button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      playCue("tick");
       show(index);
+      animateElement(frame, [
+        { transform: "translateY(-6px)", opacity: .68 },
+        { transform: "none", opacity: 1 }
+      ], { duration: 180 });
       film.closest(".selection-panel").scrollTop = 0;
     });
     return button;
@@ -185,7 +199,9 @@ export function makeTicket({ place, distance, rank }, originName, wishes) {
   ticket.dataset.place = place.id;
   const paper = node("div", "ticket-paper");
   const top = node("header", "ticket-overline");
-  top.append(graphic("i-ticket"), node("span", "", "上海饭票" + (place.district ? " · " + place.district : "")));
+  const districtLabel = place.district ? " · " + place.district : "";
+  const sideLabel = node("span", "ticket-label", "上海饭票" + districtLabel);
+  top.append(graphic("i-ticket"), sideLabel);
   const stamp = node("span", "wish-stamp", "想吃");
   stamp.dataset.wishStamp = place.id;
   stamp.hidden = !wishes.has(place.id);
@@ -195,7 +211,7 @@ export function makeTicket({ place, distance, rank }, originName, wishes) {
   const name = node("h2", "ticket-name", place.name);
   const amount = primaryAmount(place);
   const title = node("div", "ticket-title");
-  title.append(name, cuisineArt(place.cuisine));
+  title.append(name, cuisineArt(place));
   front.append(title, node("p", "ticket-dish", amount?.dish || place.dishes || place.cuisine));
   if (amount) {
     const price = node("div", "ticket-amount");
@@ -252,13 +268,19 @@ export function makeTicket({ place, distance, rank }, originName, wishes) {
   flip.type = "button";
   flip.setAttribute("aria-expanded", "false");
   flip.addEventListener("click", () => {
-    const open = back.hidden;
-    back.hidden = !open;
-    front.hidden = open;
-    ticket.classList.add("has-turned");
+    const open = flip.getAttribute("aria-expanded") !== "true";
+    playCue("turn");
     flipLabel.textContent = open ? "翻回票面" : "翻看出处";
     flip.setAttribute("aria-expanded", String(open));
-    ticket.closest(".selection-panel").scrollTop = 0;
+    const panel = ticket.closest(".selection-panel");
+    panel.scrollTop = 0;
+    turnTicket(paper, open, () => {
+      if (flip.getAttribute("aria-expanded") !== String(open)) return;
+      back.hidden = !open;
+      front.hidden = open;
+      sideLabel.textContent = open ? "票背 · 原片出处" : "上海饭票" + districtLabel;
+      panel.scrollTop = 0;
+    });
   });
   actions.append(save, flip);
   ticket.append(paper, actions);
